@@ -1,0 +1,16 @@
+{
+  "name": "miru",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Anime tracking platform - like Letterboxd for anime",
+  "packageManager": "pnpm@9.14.2",
+  "scripts": {
+    "build": "bazel build //...",
+    "test": "bazel test //...",
+    "clean": "bazel clean"
+  },
+  "engines": {
+    "node": ">=22.0.0",
+    "pnpm": ">=9.0.0"
+  }
+}
