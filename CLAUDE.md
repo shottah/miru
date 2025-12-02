@@ -1,0 +1,5 @@
+- When attempting to determine a requirement and begin planning use @agent-tech-lead-planner to plan it
+- When you're actioning a plan, if the work is due to be done on @apps/web/ web app, use @agent-nextjs-web-dev
+- When you're actioning a plan, if the work is due to be done on @apps/mobile/ mobile app, use @agent-mobile-app-expert
+- When you're actioning a plan, if the work is due to be done on @apps/server/ Go server app, use @agent-go-api-weeb-dev
+- Code that can be shared between apps should be done in @packages/shared/
