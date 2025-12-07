@@ -1,35 +1,48 @@
-import { Tabs } from 'expo-router';
-import React from 'react';
+import { Slot, useSegments, useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { HapticTab } from '@/components/haptic-tab';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { ThemedView } from '@/components/themed-view';
+import { FloatingDock } from '@/components/navigation/floating-dock';
+import type { DockItem, TabRoute } from '@/types/navigation';
+
+const DOCK_ITEMS: DockItem[] = [
+  { name: 'index', icon: 'house.fill', label: 'Home' },
+  { name: 'discover', icon: 'magnifyingglass', label: 'Discover' },
+  { name: 'library', icon: 'books.vertical.fill', label: 'Library' },
+  { name: 'profile', icon: 'person.fill', label: 'Profile' },
+  { name: 'settings', icon: 'gearshape.fill', label: 'Settings' },
+];
 
 export default function TabLayout() {
-  const colorScheme = useColorScheme();
+  const segments = useSegments();
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+
+  // Get active route from segments - segments[1] is the tab name within (tabs)
+  const activeRoute = (segments[1] || 'index') as TabRoute;
+
+  const handleNavigate = (route: TabRoute) => {
+    // Don't re-navigate if already on this tab
+    if (route === activeRoute) {
+      return;
+    }
+
+    if (route === 'index') {
+      router.replace('/' as any);
+    } else {
+      router.replace(`/${route}` as any);
+    }
+  };
 
   return (
-    <Tabs
-      screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
-        headerShown: false,
-        tabBarButton: HapticTab,
-      }}>
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: 'Home',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="house.fill" color={color} />,
-        }}
+    <ThemedView style={{ flex: 1 }}>
+      <Slot />
+      <FloatingDock
+        items={DOCK_ITEMS}
+        activeRoute={activeRoute}
+        onNavigate={handleNavigate}
+        bottomInset={insets.bottom}
       />
-      <Tabs.Screen
-        name="explore"
-        options={{
-          title: 'Explore',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="paperplane.fill" color={color} />,
-        }}
-      />
-    </Tabs>
+    </ThemedView>
   );
 }
