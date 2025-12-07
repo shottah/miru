@@ -2,16 +2,23 @@ import { StyleSheet, ScrollView, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useEffect } from 'react';
 import * as Clipboard from 'expo-clipboard';
+import { useRouter } from 'expo-router';
 
 import { ThemedView } from '@/components/themed-view';
 import { ThemedText } from '@/components/themed-text';
-import { SettingsSection, SettingsRow, ProfileHeader } from '@/components/settings';
+import { IconSymbol } from '@/components/ui/icon-symbol';
+import { SettingsSection, SettingsRow, ProfileHeader, ThemePicker } from '@/components/settings';
 import { useAuth } from '@/context/auth-context';
+import { useColorScheme } from '@/hooks/use-color-scheme';
+import { Colors } from '@/constants/theme';
 import { getToken } from '@/services/auth';
 import { withRefreshable, RefreshableProps } from '@/hoc/with-refreshable';
 
 function SettingsScreen({ refreshControl, registerRefresh }: RefreshableProps) {
   const { signOut, user, isLoading } = useAuth();
+  const router = useRouter();
+  const colorScheme = useColorScheme();
+  const colors = Colors[colorScheme];
 
   useEffect(() => {
     registerRefresh(async () => {
@@ -56,6 +63,23 @@ function SettingsScreen({ refreshControl, registerRefresh }: RefreshableProps) {
             memberSince={user?.created_at}
           />
 
+          <SettingsSection>
+            <ThemePicker />
+            <SettingsRow
+              label="Appearance & Display"
+              icon="paintpalette.fill"
+              onPress={() => router.push('/settings/appearance')}
+              showSeparator={false}
+              rightElement={
+                <IconSymbol
+                  name="chevron.right"
+                  size={16}
+                  color={colors.icon}
+                />
+              }
+            />
+          </SettingsSection>
+
           <SettingsSection title="Coming Soon">
             <SettingsRow
               label="Notifications"
@@ -66,12 +90,6 @@ function SettingsScreen({ refreshControl, registerRefresh }: RefreshableProps) {
             <SettingsRow
               label="Privacy"
               icon="lock.fill"
-              disabled
-              rightElement={<ThemedText style={styles.comingSoon}>Soon</ThemedText>}
-            />
-            <SettingsRow
-              label="Appearance"
-              icon="paintbrush.fill"
               disabled
               showSeparator={false}
               rightElement={<ThemedText style={styles.comingSoon}>Soon</ThemedText>}

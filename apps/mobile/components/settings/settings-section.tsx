@@ -5,7 +5,7 @@ import { ThemedText } from '@/components/themed-text';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 
 interface SettingsSectionProps {
-  title: string;
+  title?: string;
   children: ReactNode;
 }
 
@@ -15,7 +15,7 @@ export function SettingsSection({ title, children }: SettingsSectionProps) {
 
   return (
     <View style={styles.container}>
-      <ThemedText style={styles.title}>{title}</ThemedText>
+      {title && <ThemedText style={styles.title}>{title}</ThemedText>}
       <View
         style={[
           styles.content,
