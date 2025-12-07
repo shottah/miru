@@ -5,9 +5,9 @@
   "description": "Anime tracking platform - like Letterboxd for anime",
   "packageManager": "pnpm@9.14.2",
   "scripts": {
-    "build": "bazel build //...",
-    "test": "bazel test //...",
-    "clean": "bazel clean"
+    "dev:mobile": "pnpm --filter @miru/mobile start",
+    "dev:web": "pnpm --filter @miru/web dev",
+    "dev:server": "cd apps/server && go run ."
   },
   "engines": {
     "node": ">=22.0.0",

@@ -47,3 +47,6 @@ android/
 
 # Turborepo (if used alongside)
 .turbo
+
+# Server binaries
+apps/server/miru-server
