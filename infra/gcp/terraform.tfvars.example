@@ -1,0 +1,6 @@
+project_id               = "miru-app"
+region                   = "us-central1"
+support_email            = "your-email@example.com"
+ios_bundle_id            = "com.miru.app"
+android_package_name     = "com.miru.app"
+android_sha1_fingerprint = ""  # Optional: Add your debug/release SHA-1
