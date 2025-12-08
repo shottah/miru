@@ -1,17 +1,16 @@
-import { StyleSheet, View, Pressable, ActivityIndicator, Platform, ScrollView } from 'react-native';
+import { Pressable, ActivityIndicator, Platform, ScrollView, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
+import {
+  Box,
+  Text,
+  VStack,
+} from '@miru/shared/design-system';
 import { useAuth } from '@/hooks/use-auth';
-import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
 
 export default function LoginScreen() {
   const insets = useSafeAreaInsets();
-  const colorScheme = useColorScheme();
-  const colors = Colors[colorScheme ?? 'dark'];
 
   const { signInWithGoogle, signInWithApple, isLoading, isAppleAvailable, isGoogleAvailable } = useAuth();
 
@@ -34,7 +33,7 @@ export default function LoginScreen() {
   };
 
   return (
-    <ThemedView style={styles.container}>
+    <Box flex={1} background="background">
       <ScrollView
         contentContainerStyle={[
           styles.scrollContent,
@@ -47,26 +46,36 @@ export default function LoginScreen() {
         bounces={false}
         keyboardShouldPersistTaps="handled"
       >
-        <View style={styles.content}>
+        <Box flex={1} justifyContent="center" alignItems="center" minHeight={400}>
           {/* Header */}
-          <View style={styles.header}>
-            <ThemedText style={styles.appName}>Miru</ThemedText>
-            <ThemedText style={[styles.subtitle, { color: colors.icon }]}>
+          <VStack space="sm" align="center" style={{ marginBottom: 60 }}>
+            <Text
+              variant="heading1"
+              style={{
+                fontSize: 48,
+                fontWeight: '700',
+                letterSpacing: 2,
+                lineHeight: 60,
+              }}
+            >
+              Miru
+            </Text>
+            <Text variant="body" color="icon" size="lg">
               Track your anime journey
-            </ThemedText>
-          </View>
+            </Text>
+          </VStack>
 
           {/* Sign In Buttons */}
-          <View style={styles.buttonContainer}>
+          <VStack space="md" style={{ width: '100%' }}>
             {!hasAnyAuthOption && (
-              <View style={styles.noAuthMessage}>
-                <ThemedText style={[styles.noAuthText, { color: colors.icon }]}>
+              <VStack space="sm" align="center" padding="lg">
+                <Text variant="body" color="icon" weight="medium">
                   OAuth not configured yet.
-                </ThemedText>
-                <ThemedText style={[styles.noAuthSubtext, { color: colors.icon }]}>
+                </Text>
+                <Text variant="caption" color="icon" align="center">
                   Set EXPO_PUBLIC_GOOGLE_CLIENT_ID_IOS in .env
-                </ThemedText>
-              </View>
+                </Text>
+              </VStack>
             )}
 
             {/* Google Sign In */}
@@ -85,9 +94,9 @@ export default function LoginScreen() {
                 ) : (
                   <>
                     <Ionicons name="logo-google" size={20} color="#000" style={styles.buttonIcon} />
-                    <ThemedText style={styles.googleButtonText} lightColor="#000" darkColor="#000">
+                    <Text style={styles.googleButtonText}>
                       Continue with Google
-                    </ThemedText>
+                    </Text>
                   </>
                 )}
               </Pressable>
@@ -109,64 +118,35 @@ export default function LoginScreen() {
                 ) : (
                   <>
                     <Ionicons name="logo-apple" size={22} color="#fff" style={styles.buttonIcon} />
-                    <ThemedText style={styles.appleButtonText} lightColor="#fff" darkColor="#fff">
+                    <Text style={styles.appleButtonText}>
                       Continue with Apple
-                    </ThemedText>
+                    </Text>
                   </>
                 )}
               </Pressable>
             )}
-          </View>
-        </View>
+          </VStack>
+        </Box>
 
         {/* Terms Footer */}
-        <View style={styles.footer}>
-          <ThemedText style={[styles.termsText, { color: colors.icon }]}>
+        <Box paddingY="lg" paddingX="md">
+          <Text variant="caption" color="icon" align="center" style={{ lineHeight: 20 }}>
             By continuing, you agree to our{' '}
-            <ThemedText style={[styles.termsLink, { color: colors.tint }]}>Terms of Service</ThemedText>
+            <Text variant="caption" color="primary" weight="medium">Terms of Service</Text>
             {' '}and{' '}
-            <ThemedText style={[styles.termsLink, { color: colors.tint }]}>Privacy Policy</ThemedText>
-          </ThemedText>
-        </View>
+            <Text variant="caption" color="primary" weight="medium">Privacy Policy</Text>
+          </Text>
+        </Box>
       </ScrollView>
-    </ThemedView>
+    </Box>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
   scrollContent: {
     flexGrow: 1,
     paddingHorizontal: 24,
     justifyContent: 'space-between',
-  },
-  content: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    minHeight: 400,
-  },
-  header: {
-    alignItems: 'center',
-    marginBottom: 60,
-  },
-  appName: {
-    fontSize: 48,
-    fontWeight: '700',
-    letterSpacing: 2,
-    lineHeight: 60,
-    marginBottom: 8,
-  },
-  subtitle: {
-    fontSize: 18,
-    fontWeight: '400',
-    lineHeight: 26,
-  },
-  buttonContainer: {
-    width: '100%',
-    gap: 16,
   },
   button: {
     flexDirection: 'row',
@@ -190,6 +170,7 @@ const styles = StyleSheet.create({
   googleButtonText: {
     fontSize: 17,
     fontWeight: '600',
+    color: '#000',
   },
   appleButton: {
     backgroundColor: '#000',
@@ -197,32 +178,6 @@ const styles = StyleSheet.create({
   appleButtonText: {
     fontSize: 17,
     fontWeight: '600',
-  },
-  footer: {
-    paddingVertical: 24,
-    paddingHorizontal: 16,
-  },
-  termsText: {
-    fontSize: 13,
-    textAlign: 'center',
-    lineHeight: 20,
-  },
-  termsLink: {
-    fontSize: 13,
-    fontWeight: '500',
-  },
-  noAuthMessage: {
-    alignItems: 'center',
-    paddingVertical: 24,
-    paddingHorizontal: 16,
-  },
-  noAuthText: {
-    fontSize: 16,
-    fontWeight: '500',
-    marginBottom: 8,
-  },
-  noAuthSubtext: {
-    fontSize: 13,
-    textAlign: 'center',
+    color: '#fff',
   },
 });

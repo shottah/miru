@@ -5,7 +5,28 @@
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./design-system": "./src/design-system/index.ts",
+    "./design-system/*": "./src/design-system/*/index.ts"
+  },
+  "peerDependencies": {
+    "react": ">=18.0.0",
+    "react-native": ">=0.72.0",
+    "react-native-reanimated": ">=3.0.0",
+    "expo-haptics": ">=14.0.0",
+    "expo-symbols": ">=0.2.0",
+    "@expo/vector-icons": ">=14.0.0"
+  },
+  "peerDependenciesMeta": {
+    "expo-haptics": {
+      "optional": true
+    },
+    "expo-symbols": {
+      "optional": true
+    },
+    "@expo/vector-icons": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "typescript": "^5.7.2"

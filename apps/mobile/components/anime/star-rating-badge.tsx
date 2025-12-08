@@ -1,8 +1,7 @@
 import { memo, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { ThemedText } from '@/components/themed-text';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { Text, Icon } from '@miru/shared/design-system';
 
 interface StarRatingBadgeProps {
   score: number; // 0-100
@@ -37,10 +36,10 @@ export const StarRatingBadge = memo(function StarRatingBadge({
 
   return (
     <View style={[styles.badge, isSmall && styles.badgeSmall, { backgroundColor }]}>
-      <IconSymbol name="star.fill" size={iconSize} color="#fff" />
-      <ThemedText style={[styles.rating, { fontSize }]}>
+      <Icon name="star.fill" size={iconSize} rawColor="#fff" />
+      <Text style={[styles.rating, { fontSize }]}>
         {starRating.toFixed(1)}
-      </ThemedText>
+      </Text>
     </View>
   );
 });

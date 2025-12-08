@@ -6,6 +6,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import 'react-native-reanimated';
 
+import { ThemeProvider } from '@miru/shared/design-system';
 import { AuthProvider, useAuth } from '@/context/auth-context';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useDeepLinkHandler } from '@/hooks/use-deep-link';
@@ -113,11 +114,22 @@ function RootLayoutNav() {
   );
 }
 
+function ThemeWrapper({ children }: { children: React.ReactNode }) {
+  const colorScheme = useColorScheme();
+  return (
+    <ThemeProvider colorMode={colorScheme}>
+      {children}
+    </ThemeProvider>
+  );
+}
+
 export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <AuthProvider>
-        <RootLayoutNav />
+        <ThemeWrapper>
+          <RootLayoutNav />
+        </ThemeWrapper>
       </AuthProvider>
     </GestureHandlerRootView>
   );

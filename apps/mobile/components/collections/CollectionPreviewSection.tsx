@@ -2,12 +2,9 @@ import { memo, useCallback, useMemo } from 'react';
 import { StyleSheet, View, Pressable, ActivityIndicator } from 'react-native';
 import { Image } from 'expo-image';
 
-import { ThemedText } from '@/components/themed-text';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { Text, Icon, useTheme } from '@miru/shared/design-system';
 import { CollectionCTACard } from './CollectionCTACard';
 import { useCollection } from '@/hooks/use-collection';
-import { useThemeColor } from '@/hooks/use-theme-color';
-import { useColorScheme } from '@/hooks/use-color-scheme';
 import { triggerLightHaptic } from '@/utils/haptics';
 
 interface CollectionPreviewSectionProps {
@@ -25,10 +22,9 @@ export const CollectionPreviewSection = memo(function CollectionPreviewSection({
   onSetup,
   onEdit,
 }: CollectionPreviewSectionProps) {
-  const textColor = useThemeColor({}, 'text');
-  const tintColor = useThemeColor({}, 'tint');
-  const colorScheme = useColorScheme();
-  const isDark = colorScheme === 'dark';
+  const { colors, isDark } = useTheme();
+  const textColor = colors.text;
+  const tintColor = colors.primary;
 
   const { template, items, hasCollection, isLoading, isRanked } = useCollection({
     templateKey,
@@ -105,10 +101,10 @@ export const CollectionPreviewSection = memo(function CollectionPreviewSection({
       >
         {/* Left side - Title */}
         <View style={styles.titleContainer}>
-          <ThemedText style={styles.title}>{template?.name || 'Collection'}</ThemedText>
+          <Text style={styles.title}>{template?.name || 'Collection'}</Text>
           {isOwnProfile && onEdit && (
             <View style={styles.editHint}>
-              <IconSymbol name="pencil" size={12} color={`${textColor}40`} />
+              <Icon name="pencil" size={12} rawColor={`${textColor}40`} />
             </View>
           )}
         </View>

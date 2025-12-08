@@ -1,9 +1,8 @@
-import { StyleSheet, ScrollView, Pressable, View, Text } from 'react-native';
+import { StyleSheet, ScrollView, Pressable, View, Text as RNText } from 'react-native';
 import { useState, useCallback } from 'react';
 import { SymbolView } from 'expo-symbols';
 
-import { useThemeColor } from '@/hooks/use-theme-color';
-import { Colors } from '@/constants/theme';
+import { useTheme } from '@miru/shared/design-system';
 import type { AnimeFilterOptions, MediaSeason, MediaStatus } from '@miru/shared';
 import type { AnimeFilters } from '@/hooks/use-anime-search';
 
@@ -23,8 +22,9 @@ interface FilterChipProps {
 }
 
 function FilterChip({ label, isActive, hasValue, onPress }: FilterChipProps) {
-  const textColor = useThemeColor({}, 'text');
-  const tintColor = useThemeColor({}, 'tint');
+  const { colors } = useTheme();
+  const textColor = colors.text;
+  const tintColor = colors.primary;
 
   return (
     <Pressable
@@ -38,14 +38,14 @@ function FilterChip({ label, isActive, hasValue, onPress }: FilterChipProps) {
         },
       ]}
     >
-      <Text
+      <RNText
         style={[
           styles.chipText,
           { color: hasValue ? tintColor : textColor },
         ]}
       >
         {label}
-      </Text>
+      </RNText>
       <SymbolView
         name="chevron.down"
         size={12}
@@ -71,10 +71,11 @@ function FilterDropdown({
   onSelect,
   onClose,
 }: FilterModalProps) {
-  const backgroundColor = useThemeColor({}, 'background');
-  const textColor = useThemeColor({}, 'text');
-  const tintColor = useThemeColor({}, 'tint');
-  const iconColor = useThemeColor({}, 'icon');
+  const { colors } = useTheme();
+  const backgroundColor = colors.background;
+  const textColor = colors.text;
+  const tintColor = colors.primary;
+  const iconColor = colors.icon;
 
   const formatLabel = (value: string | number): string => {
     if (typeof value === 'number') return value.toString();
@@ -97,9 +98,9 @@ function FilterDropdown({
               onClose();
             }}
           >
-            <Text style={[styles.dropdownItemText, { color: iconColor }]}>
+            <RNText style={[styles.dropdownItemText, { color: iconColor }]}>
               All {type}s
-            </Text>
+            </RNText>
             {currentValue === undefined && (
               <SymbolView
                 name="checkmark"
@@ -117,7 +118,7 @@ function FilterDropdown({
                 onClose();
               }}
             >
-              <Text
+              <RNText
                 style={[
                   styles.dropdownItemText,
                   {
@@ -127,7 +128,7 @@ function FilterDropdown({
                 ]}
               >
                 {formatLabel(option)}
-              </Text>
+              </RNText>
               {currentValue === option && (
                 <SymbolView
                   name="checkmark"

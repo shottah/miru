@@ -11,11 +11,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 
-import { ThemedView } from '@/components/themed-view';
-import { ThemedText } from '@/components/themed-text';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { useThemeColor } from '@/hooks/use-theme-color';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { Box, Text, Icon, useTheme } from '@miru/shared/design-system';
 
 interface SuccessAnimationProps {
   visible: boolean;
@@ -26,10 +22,8 @@ interface SuccessAnimationProps {
 const AUTO_DISMISS_DELAY = 1500; // 1.5 seconds
 
 export function SuccessAnimation({ visible, message, onComplete }: SuccessAnimationProps) {
-  const tintColor = useThemeColor({}, 'tint');
-  const textColor = useThemeColor({}, 'text');
-  const colorScheme = useColorScheme();
-  const isDark = colorScheme === 'dark';
+  const { colors, isDark } = useTheme();
+  const tintColor = colors.primary;
 
   // Animation values
   const opacity = useSharedValue(0);
@@ -81,7 +75,7 @@ export function SuccessAnimation({ visible, message, onComplete }: SuccessAnimat
 
   return (
     <Animated.View style={[styles.overlay, containerStyle]}>
-      <ThemedView style={styles.container}>
+      <Box flex={1} background="background" style={styles.container}>
         <View style={styles.content}>
           {/* Checkmark circle */}
           <Animated.View
@@ -91,15 +85,15 @@ export function SuccessAnimation({ visible, message, onComplete }: SuccessAnimat
               { backgroundColor: tintColor },
             ]}
           >
-            <IconSymbol name="checkmark" size={40} color={isDark ? '#000' : '#fff'} />
+            <Icon name="checkmark" size={40} rawColor={isDark ? '#000' : '#fff'} />
           </Animated.View>
 
           {/* Message */}
           <Animated.View style={textStyle}>
-            <ThemedText style={styles.message}>{message}</ThemedText>
+            <Text style={styles.message}>{message}</Text>
           </Animated.View>
         </View>
-      </ThemedView>
+      </Box>
     </Animated.View>
   );
 }

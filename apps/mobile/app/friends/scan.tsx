@@ -1,14 +1,19 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback } from 'react';
 import { StyleSheet, View, Pressable, Alert, Linking } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { CameraView, useCameraPermissions, BarcodeScanningResult } from 'expo-camera';
 
-import { ThemedView } from '@/components/themed-view';
-import { ThemedText } from '@/components/themed-text';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { useThemeColor } from '@/hooks/use-theme-color';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import {
+  Box,
+  Text,
+  H3,
+  VStack,
+  HStack,
+  Icon,
+  Button,
+  useTheme,
+} from '@miru/shared/design-system';
 
 // Deep link URL scheme for the app
 const APP_SCHEME = 'miru://';
@@ -35,11 +40,7 @@ function parseMiruDeepLink(url: string): { type: 'user' | 'profile' | null; valu
 
 export default function ScanQRCodeScreen() {
   const router = useRouter();
-  const colorScheme = useColorScheme();
-  const isDark = colorScheme === 'dark';
-  const textColor = useThemeColor({}, 'text');
-  const iconColor = useThemeColor({}, 'icon');
-  const tintColor = useThemeColor({}, 'tint');
+  const { colors, isDark } = useTheme();
 
   const [permission, requestPermission] = useCameraPermissions();
   const [scanned, setScanned] = useState(false);
@@ -161,77 +162,75 @@ export default function ScanQRCodeScreen() {
   // Render permission requesting state
   if (!permission) {
     return (
-      <ThemedView style={styles.container}>
+      <Box flex={1} background="background">
         <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
-          <View style={styles.header}>
+          <HStack style={styles.header} alignY="center" justify="space-between">
             <Pressable style={styles.closeButton} onPress={handleClose} hitSlop={8}>
-              <IconSymbol name="xmark" size={24} color={iconColor} />
+              <Icon name="xmark" size={24} color="icon" />
             </Pressable>
-            <ThemedText type="subtitle" style={styles.headerTitle}>
-              Scan QR Code
-            </ThemedText>
+            <H3 style={styles.headerTitle}>Scan QR Code</H3>
             <View style={styles.headerSpacer} />
-          </View>
-          <View style={styles.centeredContent}>
-            <ThemedText>Loading camera...</ThemedText>
-          </View>
+          </HStack>
+          <Box flex={1} justifyContent="center" alignItems="center">
+            <Text>Loading camera...</Text>
+          </Box>
         </SafeAreaView>
-      </ThemedView>
+      </Box>
     );
   }
 
   // Render permission denied state
   if (!permission.granted) {
     return (
-      <ThemedView style={styles.container}>
+      <Box flex={1} background="background">
         <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
-          <View style={styles.header}>
+          <HStack style={styles.header} alignY="center" justify="space-between">
             <Pressable style={styles.closeButton} onPress={handleClose} hitSlop={8}>
-              <IconSymbol name="xmark" size={24} color={iconColor} />
+              <Icon name="xmark" size={24} color="icon" />
             </Pressable>
-            <ThemedText type="subtitle" style={styles.headerTitle}>
-              Scan QR Code
-            </ThemedText>
+            <H3 style={styles.headerTitle}>Scan QR Code</H3>
             <View style={styles.headerSpacer} />
-          </View>
-          <View style={styles.centeredContent}>
-            <View style={styles.permissionContainer}>
-              <View style={[styles.permissionIcon, { backgroundColor: `${tintColor}20` }]}>
-                <IconSymbol name="camera.fill" size={48} color={tintColor} />
-              </View>
-              <ThemedText style={styles.permissionTitle}>Camera Access Required</ThemedText>
-              <ThemedText style={[styles.permissionDescription, { color: iconColor }]}>
+          </HStack>
+          <Box flex={1} justifyContent="center" alignItems="center" paddingX="xl">
+            <VStack space="lg" align="center" style={styles.permissionContent}>
+              <Box
+                style={[styles.permissionIcon, { backgroundColor: `${colors.primary}20` }]}
+                justifyContent="center"
+                alignItems="center"
+              >
+                <Icon name="camera.fill" size={48} color="primary" />
+              </Box>
+              <Text variant="heading4" weight="semibold" align="center">
+                Camera Access Required
+              </Text>
+              <Text variant="body" color="textSecondary" align="center" style={styles.permissionDescription}>
                 To scan QR codes, Miru needs access to your camera. Your camera is only used for scanning and no images are stored.
-              </ThemedText>
+              </Text>
               {!permission.canAskAgain ? (
-                <Pressable
-                  style={[styles.permissionButton, { backgroundColor: tintColor }]}
+                <Button
+                  label="Open Settings"
                   onPress={handleOpenSettings}
-                >
-                  <ThemedText style={styles.permissionButtonText} lightColor="#fff" darkColor="#000">
-                    Open Settings
-                  </ThemedText>
-                </Pressable>
+                  variant="primary"
+                  size="lg"
+                />
               ) : (
-                <Pressable
-                  style={[styles.permissionButton, { backgroundColor: tintColor }]}
+                <Button
+                  label="Grant Camera Access"
                   onPress={requestPermission}
-                >
-                  <ThemedText style={styles.permissionButtonText} lightColor="#fff" darkColor="#000">
-                    Grant Camera Access
-                  </ThemedText>
-                </Pressable>
+                  variant="primary"
+                  size="lg"
+                />
               )}
-            </View>
-          </View>
+            </VStack>
+          </Box>
         </SafeAreaView>
-      </ThemedView>
+      </Box>
     );
   }
 
   // Render camera scanner
   return (
-    <ThemedView style={styles.container}>
+    <Box flex={1} style={styles.container}>
       <CameraView
         style={StyleSheet.absoluteFillObject}
         facing="back"
@@ -245,18 +244,18 @@ export default function ScanQRCodeScreen() {
       <View style={styles.overlay}>
         <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
           {/* Header */}
-          <View style={styles.header}>
+          <HStack style={styles.header} alignY="center" justify="space-between">
             <Pressable style={styles.closeButton} onPress={handleClose} hitSlop={8}>
-              <IconSymbol name="xmark" size={24} color="#FFFFFF" />
+              <Icon name="xmark" size={24} color="textOnPrimary" />
             </Pressable>
-            <ThemedText type="subtitle" style={[styles.headerTitle, { color: '#FFFFFF' }]}>
+            <Text variant="heading4" weight="semibold" style={styles.overlayHeaderTitle}>
               Scan QR Code
-            </ThemedText>
+            </Text>
             <View style={styles.headerSpacer} />
-          </View>
+          </HStack>
 
           {/* Scanner Frame */}
-          <View style={styles.scannerContent}>
+          <VStack space="lg" style={styles.scannerContent} align="center">
             <View style={styles.scannerFrameContainer}>
               <View style={styles.scannerFrame}>
                 {/* Corner indicators */}
@@ -266,43 +265,41 @@ export default function ScanQRCodeScreen() {
                 <View style={[styles.cornerBR, { borderColor: '#FFFFFF' }]} />
               </View>
             </View>
-            <ThemedText style={styles.scannerHint}>
+            <Text style={styles.scannerHint}>
               Point your camera at a friend's QR code
-            </ThemedText>
-          </View>
+            </Text>
+          </VStack>
 
           {/* Bottom Actions */}
-          <View style={styles.bottomActions}>
+          <Box style={styles.bottomActions} alignItems="center">
             {scanned && (
               <Pressable
                 style={[styles.scanAgainButton, { backgroundColor: 'rgba(255,255,255,0.2)' }]}
                 onPress={handleScanAgain}
               >
-                <IconSymbol name="arrow.clockwise" size={20} color="#FFFFFF" />
-                <ThemedText style={[styles.scanAgainText, { color: '#FFFFFF' }]}>
-                  Scan Again
-                </ThemedText>
+                <HStack space="sm" alignY="center">
+                  <Icon name="arrow.clockwise" size={20} color="textOnPrimary" />
+                  <Text style={styles.scanAgainText}>
+                    Scan Again
+                  </Text>
+                </HStack>
               </Pressable>
             )}
-          </View>
+          </Box>
         </SafeAreaView>
       </View>
-    </ThemedView>
+    </Box>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
     backgroundColor: '#000',
   },
   safeArea: {
     flex: 1,
   },
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
     paddingHorizontal: 16,
     paddingVertical: 12,
   },
@@ -318,47 +315,26 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     flex: 1,
   },
+  overlayHeaderTitle: {
+    textAlign: 'center',
+    flex: 1,
+    color: '#FFFFFF',
+  },
   headerSpacer: {
     width: 40,
-  },
-  centeredContent: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: 32,
-  },
-  permissionContainer: {
-    alignItems: 'center',
-    gap: 16,
   },
   permissionIcon: {
     width: 96,
     height: 96,
     borderRadius: 48,
-    justifyContent: 'center',
-    alignItems: 'center',
     marginBottom: 8,
   },
-  permissionTitle: {
-    fontSize: 20,
-    fontWeight: '600',
-    textAlign: 'center',
+  permissionContent: {
+    width: '100%',
+    maxWidth: 320,
   },
   permissionDescription: {
-    fontSize: 15,
-    textAlign: 'center',
     lineHeight: 22,
-    paddingHorizontal: 16,
-  },
-  permissionButton: {
-    paddingHorizontal: 32,
-    paddingVertical: 14,
-    borderRadius: 12,
-    marginTop: 8,
-  },
-  permissionButtonText: {
-    fontSize: 16,
-    fontWeight: '600',
   },
   overlay: {
     ...StyleSheet.absoluteFillObject,
@@ -366,9 +342,6 @@ const styles = StyleSheet.create({
   },
   scannerContent: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: 24,
   },
   scannerFrameContainer: {
     padding: 2,
@@ -428,17 +401,14 @@ const styles = StyleSheet.create({
   bottomActions: {
     paddingHorizontal: 32,
     paddingBottom: 32,
-    alignItems: 'center',
   },
   scanAgainButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
     paddingHorizontal: 24,
     paddingVertical: 12,
     borderRadius: 24,
   },
   scanAgainText: {
+    color: '#FFFFFF',
     fontSize: 16,
     fontWeight: '500',
   },

@@ -1,8 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 import { ReactNode } from 'react';
 
-import { ThemedText } from '@/components/themed-text';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { Text, useTheme } from '@miru/shared/design-system';
 
 interface SettingsSectionProps {
   title?: string;
@@ -10,12 +9,11 @@ interface SettingsSectionProps {
 }
 
 export function SettingsSection({ title, children }: SettingsSectionProps) {
-  const colorScheme = useColorScheme();
-  const isDark = colorScheme === 'dark';
+  const { isDark } = useTheme();
 
   return (
     <View style={styles.container}>
-      {title && <ThemedText style={styles.title}>{title}</ThemedText>}
+      {title && <Text style={styles.title}>{title}</Text>}
       <View
         style={[
           styles.content,

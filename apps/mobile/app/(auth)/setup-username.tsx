@@ -1,7 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import {
   StyleSheet,
-  View,
   TextInput,
   Pressable,
   ActivityIndicator,
@@ -13,11 +12,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { useThemeColor } from '@/hooks/use-theme-color';
-import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import {
+  Box,
+  Text,
+  VStack,
+  HStack,
+  useTheme,
+} from '@miru/shared/design-system';
 import { checkUsernameAvailability, updateUsername } from '@/services/users';
 
 const USERNAME_REGEX = /^[a-zA-Z0-9_]+$/;
@@ -30,12 +31,7 @@ type UsernameStatus = 'idle' | 'checking' | 'available' | 'taken' | 'invalid';
 export default function SetupUsernameScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const colorScheme = useColorScheme();
-  const colors = Colors[colorScheme ?? 'light'];
-
-  const textColor = useThemeColor({}, 'text');
-  const iconColor = useThemeColor({}, 'icon');
-  const tintColor = useThemeColor({}, 'tint');
+  const { colors } = useTheme();
 
   const [username, setUsername] = useState('');
   const [status, setStatus] = useState<UsernameStatus>('idle');
@@ -139,7 +135,7 @@ export default function SetupUsernameScreen() {
   const getStatusIndicator = () => {
     switch (status) {
       case 'checking':
-        return <ActivityIndicator size="small" color={iconColor} />;
+        return <ActivityIndicator size="small" color={colors.icon} />;
       case 'available':
         return (
           <SymbolView
@@ -166,7 +162,7 @@ export default function SetupUsernameScreen() {
   const showError = status === 'taken' || status === 'invalid';
 
   return (
-    <ThemedView style={styles.container}>
+    <Box flex={1} background="background">
       <KeyboardAvoidingView
         style={styles.keyboardAvoid}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -183,32 +179,36 @@ export default function SetupUsernameScreen() {
           bounces={false}
           keyboardShouldPersistTaps="handled"
         >
-          <View style={styles.content}>
+          <Box flex={1} justifyContent="center">
             {/* Header */}
-            <View style={styles.header}>
-              <ThemedText style={styles.title}>Choose your username</ThemedText>
-              <ThemedText style={[styles.subtitle, { color: iconColor }]}>
+            <VStack space="md" align="center" style={{ marginBottom: 40 }}>
+              <Text variant="heading2" align="center">
+                Choose your username
+              </Text>
+              <Text variant="body" color="icon" align="center">
                 Pick a unique username that others can use to find you.
-              </ThemedText>
-            </View>
+              </Text>
+            </VStack>
 
             {/* Username Input */}
-            <View style={styles.inputSection}>
-              <View
+            <VStack space="sm" style={{ marginBottom: 32 }}>
+              <HStack
+                space="xs"
+                alignY="center"
                 style={[
                   styles.inputContainer,
-                  { backgroundColor: `${textColor}10` },
+                  { backgroundColor: `${colors.text}10` },
                   showError && styles.inputError,
                   isValid && styles.inputValid,
                 ]}
               >
-                <ThemedText style={[styles.atSymbol, { color: iconColor }]}>@</ThemedText>
+                <Text variant="body" color="icon" weight="medium">@</Text>
                 <TextInput
-                  style={[styles.input, { color: textColor }]}
+                  style={[styles.input, { color: colors.text }]}
                   value={username}
                   onChangeText={setUsername}
                   placeholder="username"
-                  placeholderTextColor={iconColor}
+                  placeholderTextColor={colors.icon}
                   autoCapitalize="none"
                   autoCorrect={false}
                   autoComplete="username"
@@ -216,32 +216,31 @@ export default function SetupUsernameScreen() {
                   returnKeyType="done"
                   onSubmitEditing={handleSubmit}
                 />
-                <View style={styles.statusIndicator}>
+                <Box width={20} height={20} justifyContent="center" alignItems="center">
                   {getStatusIndicator()}
-                </View>
-              </View>
+                </Box>
+              </HStack>
 
               {/* Error/Help Text */}
               {errorMessage && (
-                <ThemedText style={styles.errorText}>{errorMessage}</ThemedText>
+                <Text variant="caption" style={styles.errorText}>{errorMessage}</Text>
               )}
               {status === 'idle' && (
-                <ThemedText style={[styles.helpText, { color: iconColor }]}>
+                <Text variant="caption" color="icon">
                   {MIN_LENGTH}-{MAX_LENGTH} characters, letters, numbers, and underscores only
-                </ThemedText>
+                </Text>
               )}
               {status === 'available' && (
-                <ThemedText style={styles.successText}>Username is available!</ThemedText>
+                <Text variant="caption" style={styles.successText}>Username is available!</Text>
               )}
-            </View>
+            </VStack>
 
             {/* Submit Button */}
-            <View style={styles.buttonContainer}>
+            <VStack space="md">
               <Pressable
                 style={({ pressed }) => [
                   styles.button,
-                  styles.primaryButton,
-                  { backgroundColor: tintColor },
+                  { backgroundColor: colors.primary },
                   (!isValid || isSubmitting) && styles.buttonDisabled,
                   pressed && styles.buttonPressed,
                 ]}
@@ -251,9 +250,9 @@ export default function SetupUsernameScreen() {
                 {isSubmitting ? (
                   <ActivityIndicator size="small" color="#fff" />
                 ) : (
-                  <ThemedText style={styles.buttonText} lightColor="#fff" darkColor="#000">
+                  <Text variant="body" weight="semibold" style={{ color: '#fff' }}>
                     Continue
-                  </ThemedText>
+                  </Text>
                 )}
               </Pressable>
 
@@ -264,49 +263,25 @@ export default function SetupUsernameScreen() {
                 ]}
                 onPress={handleSkip}
               >
-                <ThemedText style={[styles.skipText, { color: iconColor }]}>
+                <Text variant="body" color="icon" weight="medium">
                   Skip for now
-                </ThemedText>
+                </Text>
               </Pressable>
-            </View>
-          </View>
+            </VStack>
+          </Box>
         </ScrollView>
       </KeyboardAvoidingView>
-    </ThemedView>
+    </Box>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
   keyboardAvoid: {
     flex: 1,
   },
   scrollContent: {
     flexGrow: 1,
     paddingHorizontal: 24,
-  },
-  content: {
-    flex: 1,
-    justifyContent: 'center',
-  },
-  header: {
-    marginBottom: 40,
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: '700',
-    marginBottom: 12,
-    textAlign: 'center',
-  },
-  subtitle: {
-    fontSize: 16,
-    lineHeight: 24,
-    textAlign: 'center',
-  },
-  inputSection: {
-    marginBottom: 32,
   },
   inputContainer: {
     flexDirection: 'row',
@@ -323,42 +298,18 @@ const styles = StyleSheet.create({
   inputValid: {
     borderColor: '#34C759',
   },
-  atSymbol: {
-    fontSize: 18,
-    fontWeight: '500',
-    marginRight: 4,
-  },
   input: {
     flex: 1,
     fontSize: 18,
     height: '100%',
   },
-  statusIndicator: {
-    marginLeft: 8,
-    width: 20,
-    height: 20,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  helpText: {
-    fontSize: 13,
-    marginTop: 8,
-    marginLeft: 4,
-  },
   errorText: {
-    fontSize: 13,
-    marginTop: 8,
-    marginLeft: 4,
     color: '#FF3B30',
+    marginLeft: 4,
   },
   successText: {
-    fontSize: 13,
-    marginTop: 8,
-    marginLeft: 4,
     color: '#34C759',
-  },
-  buttonContainer: {
-    gap: 16,
+    marginLeft: 4,
   },
   button: {
     flexDirection: 'row',
@@ -369,7 +320,6 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     width: '100%',
   },
-  primaryButton: {},
   buttonDisabled: {
     opacity: 0.5,
   },
@@ -377,16 +327,8 @@ const styles = StyleSheet.create({
     opacity: 0.85,
     transform: [{ scale: 0.98 }],
   },
-  buttonText: {
-    fontSize: 17,
-    fontWeight: '600',
-  },
   skipButton: {
     alignItems: 'center',
     paddingVertical: 12,
-  },
-  skipText: {
-    fontSize: 15,
-    fontWeight: '500',
   },
 });

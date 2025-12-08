@@ -10,12 +10,17 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Stack, useLocalSearchParams } from 'expo-router';
 
-import { ThemedView } from '@/components/themed-view';
-import { ThemedText } from '@/components/themed-text';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import {
+  Box,
+  Text,
+  HStack,
+  VStack,
+  Icon,
+  Avatar,
+  Button,
+  useTheme,
+} from '@miru/shared/design-system';
 import { CollectionPreviewSection } from '@/components/collections';
-import { useThemeColor } from '@/hooks/use-theme-color';
-import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useAuth } from '@/hooks/use-auth';
 import { usersService } from '@/services/users';
 import { friendsService } from '@/services/friends';
@@ -25,11 +30,7 @@ import type { FriendshipStatusResponse } from '@/types/friends';
 export default function UserProfileScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { user: currentUser } = useAuth();
-  const colorScheme = useColorScheme();
-  const isDark = colorScheme === 'dark';
-  const textColor = useThemeColor({}, 'text');
-  const iconColor = useThemeColor({}, 'icon');
-  const tintColor = useThemeColor({}, 'tint');
+  const { colors, isDark } = useTheme();
 
   const [user, setUser] = useState<PublicUserProfile | null>(null);
   const [friendshipStatus, setFriendshipStatus] = useState<FriendshipStatusResponse | null>(null);
@@ -142,12 +143,12 @@ export default function UserProfileScreen() {
     if (status === 'friends') {
       return (
         <Pressable
-          style={[styles.actionButton, { borderColor: 'red' }]}
+          style={[styles.actionButton, { borderColor: colors.error }]}
           onPress={handleRemoveFriend}
         >
-          <ThemedText style={[styles.actionButtonText, { color: 'red' }]}>
+          <Text color="error" weight="semibold">
             Remove Friend
-          </ThemedText>
+          </Text>
         </Pressable>
       );
     }
@@ -155,45 +156,45 @@ export default function UserProfileScreen() {
     if (status === 'pending_sent') {
       return (
         <View style={[styles.actionButton, styles.disabledButton]}>
-          <ThemedText style={styles.disabledButtonText}>
+          <Text color="textSecondary" weight="semibold">
             Request Sent
-          </ThemedText>
+          </Text>
         </View>
       );
     }
 
     if (status === 'pending_received') {
       return (
-        <View style={styles.requestActions}>
+        <HStack space="md" style={styles.requestActions}>
           <Pressable
-            style={[styles.actionButton, { backgroundColor: tintColor }]}
+            style={[styles.actionButton, { backgroundColor: colors.primary, flex: 1 }]}
             onPress={handleAcceptRequest}
           >
-            <ThemedText style={styles.acceptButtonText}>Accept</ThemedText>
+            <Text color="textOnPrimary" weight="semibold">Accept</Text>
           </Pressable>
           <Pressable
-            style={[styles.actionButton, { borderColor: iconColor }]}
+            style={[styles.actionButton, { borderColor: colors.icon, flex: 1 }]}
             onPress={handleDeclineRequest}
           >
-            <ThemedText>Decline</ThemedText>
+            <Text>Decline</Text>
           </Pressable>
-        </View>
+        </HStack>
       );
     }
 
     return (
       <Pressable
-        style={[styles.actionButton, { backgroundColor: tintColor }]}
+        style={[styles.actionButton, { backgroundColor: colors.primary }]}
         onPress={handleSendFriendRequest}
         disabled={isSendingRequest}
       >
         {isSendingRequest ? (
           <ActivityIndicator size="small" color="#fff" />
         ) : (
-          <>
-            <IconSymbol name="person.badge.plus" size={18} color="#fff" />
-            <ThemedText style={styles.addFriendText}>Add Friend</ThemedText>
-          </>
+          <HStack space="sm" alignY="center" justify="center">
+            <Icon name="person.badge.plus" size={18} color="textOnPrimary" />
+            <Text color="textOnPrimary" weight="semibold">Add Friend</Text>
+          </HStack>
         )}
       </Pressable>
     );
@@ -201,49 +202,47 @@ export default function UserProfileScreen() {
 
   if (isLoading) {
     return (
-      <ThemedView style={styles.container}>
+      <Box flex={1} background="background">
         <Stack.Screen
           options={{
             title: 'Profile',
             headerBackTitle: 'Back',
           }}
         />
-        <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={tintColor} />
-        </View>
-      </ThemedView>
+        <Box flex={1} justifyContent="center" alignItems="center">
+          <ActivityIndicator size="large" color={colors.primary} />
+        </Box>
+      </Box>
     );
   }
 
   if (error || !user) {
     return (
-      <ThemedView style={styles.container}>
+      <Box flex={1} background="background">
         <Stack.Screen
           options={{
             title: 'Profile',
             headerBackTitle: 'Back',
           }}
         />
-        <View style={styles.errorContainer}>
-          <ThemedText style={styles.errorText}>
+        <Box flex={1} justifyContent="center" alignItems="center" paddingX="xl">
+          <Text variant="body" align="center" style={styles.errorText}>
             {error || 'User not found'}
-          </ThemedText>
-          <Pressable
-            style={[styles.retryButton, { backgroundColor: tintColor }]}
+          </Text>
+          <Button
+            label="Retry"
             onPress={loadProfile}
-          >
-            <ThemedText style={{ color: '#fff' }}>Retry</ThemedText>
-          </Pressable>
-        </View>
-      </ThemedView>
+            variant="primary"
+          />
+        </Box>
+      </Box>
     );
   }
 
   const displayName = user.username || user.display_name || 'User';
-  const initial = displayName.charAt(0).toUpperCase();
 
   return (
-    <ThemedView style={styles.container}>
+    <Box flex={1} background="background">
       <Stack.Screen
         options={{
           title: user.username ? `@${user.username}` : 'Profile',
@@ -253,36 +252,32 @@ export default function UserProfileScreen() {
       <SafeAreaView edges={['bottom']} style={styles.safeArea}>
         <ScrollView style={styles.scrollView} contentContainerStyle={styles.content}>
           {/* Avatar */}
-          <View
-            style={[
-              styles.avatar,
-              { backgroundColor: isDark ? '#444' : '#e0e0e0' },
-            ]}
-          >
-            <ThemedText style={[styles.avatarText, { color: textColor }]}>
-              {initial}
-            </ThemedText>
-          </View>
+          <Avatar
+            fallback={displayName}
+            size="xl"
+          />
 
           {/* Username */}
           {user.username && (
-            <ThemedText style={styles.username}>@{user.username}</ThemedText>
+            <Text variant="heading2" weight="bold" style={styles.username}>
+              @{user.username}
+            </Text>
           )}
 
           {/* Display name */}
           {user.display_name && (
-            <ThemedText style={[styles.displayName, { color: iconColor }]}>
+            <Text variant="body" color="textSecondary" style={styles.displayName}>
               {user.display_name}
-            </ThemedText>
+            </Text>
           )}
 
           {/* Member since */}
-          <ThemedText style={[styles.memberSince, { color: iconColor }]}>
+          <Text variant="caption" color="textSecondary" style={styles.memberSince}>
             Member since {new Date(user.created_at).toLocaleDateString('en-US', {
               month: 'long',
               year: 'numeric',
             })}
-          </ThemedText>
+          </Text>
 
           {/* Friendship action */}
           <View style={styles.actionContainer}>
@@ -291,12 +286,16 @@ export default function UserProfileScreen() {
 
           {/* Friend status badge */}
           {friendshipStatus?.status === 'friends' && (
-            <View style={[styles.friendBadge, { backgroundColor: isDark ? '#333' : '#f0f0f0' }]}>
-              <IconSymbol name="person.2.fill" size={16} color={tintColor} />
-              <ThemedText style={[styles.friendBadgeText, { color: tintColor }]}>
+            <HStack
+              space="xs"
+              style={[styles.friendBadge, { backgroundColor: isDark ? '#333' : '#f0f0f0' }]}
+              alignY="center"
+            >
+              <Icon name="person.2.fill" size={16} color="primary" />
+              <Text variant="caption" weight="semibold" color="primary">
                 Friends
-              </ThemedText>
-            </View>
+              </Text>
+            </HStack>
           )}
 
           {/* Top 5 Anime Collection */}
@@ -309,14 +308,11 @@ export default function UserProfileScreen() {
           </View>
         </ScrollView>
       </SafeAreaView>
-    </ThemedView>
+    </Box>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
   safeArea: {
     flex: 1,
   },
@@ -328,50 +324,20 @@ const styles = StyleSheet.create({
     paddingTop: 32,
     paddingHorizontal: 24,
   },
-  loadingContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  errorContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: 24,
-  },
   errorText: {
-    fontSize: 16,
     marginBottom: 16,
-    textAlign: 'center',
   },
   retryButton: {
-    paddingHorizontal: 24,
-    paddingVertical: 12,
-    borderRadius: 8,
-  },
-  avatar: {
-    width: 100,
-    height: 100,
-    borderRadius: 50,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-  avatarText: {
-    fontSize: 40,
-    fontWeight: '600',
+    marginTop: 8,
   },
   username: {
-    fontSize: 24,
-    fontWeight: '700',
+    marginTop: 16,
     marginBottom: 4,
   },
   displayName: {
-    fontSize: 16,
     marginBottom: 8,
   },
   memberSince: {
-    fontSize: 14,
     marginBottom: 24,
   },
   actionContainer: {
@@ -390,43 +356,16 @@ const styles = StyleSheet.create({
     borderColor: 'transparent',
     gap: 8,
   },
-  actionButtonText: {
-    fontSize: 16,
-    fontWeight: '600',
-  },
   disabledButton: {
     backgroundColor: 'rgba(128, 128, 128, 0.2)',
   },
-  disabledButtonText: {
-    color: '#888',
-    fontSize: 16,
-    fontWeight: '600',
-  },
-  addFriendText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
-  },
-  acceptButtonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
-  },
   requestActions: {
-    flexDirection: 'row',
-    gap: 12,
+    width: '100%',
   },
   friendBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 20,
-  },
-  friendBadgeText: {
-    fontSize: 14,
-    fontWeight: '600',
   },
   collectionSection: {
     width: '100%',

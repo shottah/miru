@@ -1,24 +1,30 @@
-import { StyleSheet, ScrollView, Alert } from 'react-native';
+import { ScrollView, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useEffect } from 'react';
 import * as Clipboard from 'expo-clipboard';
 import { useRouter } from 'expo-router';
 
-import { ThemedView } from '@/components/themed-view';
-import { ThemedText } from '@/components/themed-text';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { SettingsSection, SettingsRow, ProfileHeader, ThemePicker } from '@/components/settings';
+import {
+  Box,
+  Text,
+  H1,
+  Icon,
+  SettingsSection,
+  SettingsRow,
+  ProfileHeader,
+  ThemePicker,
+  useTheme,
+} from '@miru/shared/design-system';
 import { useAuth } from '@/context/auth-context';
-import { useColorScheme } from '@/hooks/use-color-scheme';
-import { Colors } from '@/constants/theme';
+import { useThemeStore } from '@/stores/theme-store';
 import { getToken } from '@/services/auth';
 import { withRefreshable, RefreshableProps } from '@/hoc/with-refreshable';
 
 function SettingsScreen({ refreshControl, registerRefresh }: RefreshableProps) {
   const { signOut, user, isLoading } = useAuth();
   const router = useRouter();
-  const colorScheme = useColorScheme();
-  const colors = Colors[colorScheme];
+  const { colors } = useTheme();
+  const { setThemePreference, getIsDark } = useThemeStore();
 
   useEffect(() => {
     registerRefresh(async () => {
@@ -49,34 +55,31 @@ function SettingsScreen({ refreshControl, registerRefresh }: RefreshableProps) {
     }
   };
 
+  const handleThemeChange = (isDark: boolean) => {
+    setThemePreference(isDark ? 'dark' : 'light');
+  };
+
   return (
-    <ThemedView style={styles.container}>
+    <Box flex={1} background="background">
       <ScrollView
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={{ flexGrow: 1 }}
         refreshControl={refreshControl}
       >
-        <SafeAreaView style={styles.safeArea} edges={['top']}>
-          <ThemedText type="title" style={styles.title}>Settings</ThemedText>
+        <SafeAreaView style={{ flex: 1, paddingHorizontal: 16, paddingTop: 16 }} edges={['top']}>
+          <H1 style={{ marginBottom: 24 }}>Settings</H1>
 
           <ProfileHeader
-            email={user?.email}
+            email={user?.email ?? ''}
             memberSince={user?.created_at}
           />
 
           <SettingsSection>
-            <ThemePicker />
+            <ThemePicker onThemeChange={handleThemeChange} />
             <SettingsRow
               label="Appearance & Display"
-              icon="paintpalette.fill"
+              icon="paintbrush.fill"
               onPress={() => router.push('/settings/appearance')}
-              showSeparator={false}
-              rightElement={
-                <IconSymbol
-                  name="chevron.right"
-                  size={16}
-                  color={colors.icon}
-                />
-              }
+              showChevron
             />
           </SettingsSection>
 
@@ -85,14 +88,13 @@ function SettingsScreen({ refreshControl, registerRefresh }: RefreshableProps) {
               label="Notifications"
               icon="bell.fill"
               disabled
-              rightElement={<ThemedText style={styles.comingSoon}>Soon</ThemedText>}
+              rightElement={<Text variant="caption" opacity={0.5}>Soon</Text>}
             />
             <SettingsRow
               label="Privacy"
               icon="lock.fill"
               disabled
-              showSeparator={false}
-              rightElement={<ThemedText style={styles.comingSoon}>Soon</ThemedText>}
+              rightElement={<Text variant="caption" opacity={0.5}>Soon</Text>}
             />
           </SettingsSection>
 
@@ -101,7 +103,6 @@ function SettingsScreen({ refreshControl, registerRefresh }: RefreshableProps) {
               label={isLoading ? 'Signing out...' : 'Sign Out'}
               icon="rectangle.portrait.and.arrow.right"
               onPress={handleSignOut}
-              showSeparator={false}
             />
           </SettingsSection>
 
@@ -111,35 +112,13 @@ function SettingsScreen({ refreshControl, registerRefresh }: RefreshableProps) {
                 label="Copy Access Token"
                 icon="doc.on.doc.fill"
                 onPress={handleCopyToken}
-                showSeparator={false}
               />
             </SettingsSection>
           )}
         </SafeAreaView>
       </ScrollView>
-    </ThemedView>
+    </Box>
   );
 }
 
 export default withRefreshable(SettingsScreen);
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  scrollContent: {
-    flexGrow: 1,
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: 16,
-    paddingTop: 16,
-  },
-  title: {
-    marginBottom: 24,
-  },
-  comingSoon: {
-    fontSize: 12,
-    opacity: 0.5,
-  },
-});

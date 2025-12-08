@@ -1,9 +1,7 @@
 import { memo, useCallback } from 'react';
 import { StyleSheet, Pressable, View } from 'react-native';
 
-import { ThemedText } from '@/components/themed-text';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { useThemeColor } from '@/hooks/use-theme-color';
+import { Text, Icon, useTheme } from '@miru/shared/design-system';
 import { triggerLightHaptic } from '@/utils/haptics';
 import type { SortDirection } from '@miru/shared';
 
@@ -20,8 +18,9 @@ export const SortPill = memo(function SortPill({
   color,
   onPress,
 }: SortPillProps) {
-  const textColor = useThemeColor({}, 'text');
-  const backgroundColor = useThemeColor({}, 'background');
+  const { colors } = useTheme();
+  const textColor = colors.text;
+  const backgroundColor = colors.background;
 
   const isActive = direction !== 'off';
 
@@ -42,21 +41,21 @@ export const SortPill = memo(function SortPill({
     >
       {isActive && (
         <View style={direction === 'desc' ? styles.iconFlipped : undefined}>
-          <IconSymbol
+          <Icon
             name="line.3.horizontal.decrease"
             size={14}
-            color={backgroundColor}
+            rawColor={backgroundColor}
           />
         </View>
       )}
-      <ThemedText
+      <Text
         style={[
           styles.label,
           isActive ? { color: backgroundColor } : { color: textColor },
         ]}
       >
         {label}
-      </ThemedText>
+      </Text>
     </Pressable>
   );
 });

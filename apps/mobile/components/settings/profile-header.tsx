@@ -1,9 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { useColorScheme } from '@/hooks/use-color-scheme';
-import { Colors } from '@/constants/theme';
+import { Box, Text, useTheme } from '@miru/shared/design-system';
 
 interface ProfileHeaderProps {
   email?: string;
@@ -31,43 +28,41 @@ function formatMemberSince(isoDate?: string): string {
 }
 
 export function ProfileHeader({ email, username, memberSince }: ProfileHeaderProps) {
-  const colorScheme = useColorScheme();
-  const colors = Colors[colorScheme ?? 'light'];
-  const isDark = colorScheme === 'dark';
+  const { colors, isDark } = useTheme();
 
   const initial = getAvatarInitial(username, email);
   const formattedDate = formatMemberSince(memberSince);
 
   return (
-    <ThemedView style={styles.container}>
+    <Box style={styles.container} background="background">
       <View
         style={[
           styles.avatar,
           { backgroundColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.05)' },
         ]}
       >
-        <ThemedText style={[styles.avatarText, { color: colors.tint }]}>
+        <Text style={[styles.avatarText, { color: colors.primary }]}>
           {initial}
-        </ThemedText>
+        </Text>
       </View>
       <View style={styles.info}>
         {username && (
-          <ThemedText style={styles.username} numberOfLines={1}>
+          <Text style={styles.username} numberOfLines={1}>
             @{username}
-          </ThemedText>
+          </Text>
         )}
         {email && (
-          <ThemedText style={[styles.email, username && styles.emailSecondary]} numberOfLines={1}>
+          <Text style={[styles.email, username && styles.emailSecondary]} numberOfLines={1}>
             {email}
-          </ThemedText>
+          </Text>
         )}
         {formattedDate && (
-          <ThemedText style={styles.memberSince}>
+          <Text style={styles.memberSince}>
             Member since {formattedDate}
-          </ThemedText>
+          </Text>
         )}
       </View>
-    </ThemedView>
+    </Box>
   );
 }
 

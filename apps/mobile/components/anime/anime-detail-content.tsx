@@ -1,21 +1,28 @@
 import { useEffect, useState } from 'react';
 import {
-  StyleSheet,
-  View,
   ScrollView,
   ActivityIndicator,
   Dimensions,
-  Pressable,
+  StyleSheet,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { IconSymbol } from '@/components/ui/icon-symbol';
 
-import { ThemedText } from '@/components/themed-text';
+import {
+  Box,
+  Text,
+  HStack,
+  VStack,
+  Inline,
+  Icon,
+  Badge,
+  Chip,
+  Pressable as DSPressable,
+  StarRatingBadge,
+  useTheme,
+} from '@miru/shared/design-system';
 import { ActionDock } from '@/components/anime/action-dock';
-import { StarRatingBadge } from '@/components/anime/star-rating-badge';
-import { useThemeColor } from '@/hooks/use-theme-color';
 import { useAuth } from '@/hooks/use-auth';
 import { useAnimeInteractions } from '@/hooks/use-anime-interactions';
 import { getAnimeById } from '@/services/anime';
@@ -38,6 +45,7 @@ export function AnimeDetailContent({ animeId, isFullScreen = false }: AnimeDetai
   const [error, setError] = useState<string | null>(null);
 
   const { isAuthenticated } = useAuth();
+  const { colors } = useTheme();
   const numericId = animeId ? parseInt(animeId, 10) : 0;
   const {
     interactions,
@@ -46,11 +54,6 @@ export function AnimeDetailContent({ animeId, isFullScreen = false }: AnimeDetai
     toggleWatched,
     toggleWatchlist,
   } = useAnimeInteractions(numericId);
-
-  const backgroundColor = useThemeColor({}, 'background');
-  const textColor = useThemeColor({}, 'text');
-  const tintColor = useThemeColor({}, 'tint');
-  const iconColor = useThemeColor({}, 'icon');
 
   useEffect(() => {
     async function fetchAnime() {
@@ -78,19 +81,19 @@ export function AnimeDetailContent({ animeId, isFullScreen = false }: AnimeDetai
 
   if (isLoading) {
     return (
-      <View style={[styles.loadingContainer, { backgroundColor }]}>
-        <ActivityIndicator size="large" color={tintColor} />
-      </View>
+      <Box flex={1} background="background" justifyContent="center" alignItems="center">
+        <ActivityIndicator size="large" color={colors.primary} />
+      </Box>
     );
   }
 
   if (error || !anime) {
     return (
-      <View style={[styles.errorContainer, { backgroundColor }]}>
-        <ThemedText style={styles.errorText}>
+      <Box flex={1} background="background" justifyContent="center" alignItems="center" padding="lg">
+        <Text color="textSecondary" align="center">
           {error || 'Anime not found'}
-        </ThemedText>
-      </View>
+        </Text>
+      </Box>
     );
   }
 
@@ -136,7 +139,7 @@ export function AnimeDetailContent({ animeId, isFullScreen = false }: AnimeDetai
 
   return (
     <ScrollView
-      style={[styles.scrollView, { backgroundColor }]}
+      style={[styles.scrollView, { backgroundColor: colors.background }]}
       contentContainerStyle={[
         styles.scrollContent,
         isFullScreen && { paddingTop: insets.top },
@@ -146,44 +149,72 @@ export function AnimeDetailContent({ animeId, isFullScreen = false }: AnimeDetai
       bounces={true}
     >
       {/* Top bar: Score badge and Close button */}
-      <View style={[styles.topBar, isFullScreen && { top: insets.top + 12 }]}>
+      <HStack
+        position="absolute"
+        top={isFullScreen ? insets.top + 12 : 12}
+        right={12}
+        zIndex={10}
+        alignY="center"
+        space="sm"
+      >
         {anime.averageScore && (
-          <StarRatingBadge score={anime.averageScore} size="small" />
+          <StarRatingBadge score={anime.averageScore} size="sm" />
         )}
-        <Pressable
+        <DSPressable
           onPress={() => router.back()}
-          hitSlop={12}
+          hapticFeedback="light"
           style={[
             styles.closeButton,
             isFullScreen && { backgroundColor: 'rgba(0,0,0,0.3)' },
           ]}
         >
-          <IconSymbol
+          <Icon
             name="xmark"
             size={20}
-            color={isFullScreen ? '#fff' : 'rgba(60, 60, 67, 0.6)'}
+            rawColor={isFullScreen ? '#fff' : 'rgba(60, 60, 67, 0.6)'}
             weight="semibold"
           />
-        </Pressable>
-      </View>
+        </DSPressable>
+      </HStack>
 
       {/* Banner Image */}
       {bannerUrl && (
-        <View style={[styles.bannerContainer, isFullScreen && styles.bannerContainerFull]}>
+        <Box
+          width={SCREEN_WIDTH}
+          height={isFullScreen ? 220 : 175}
+          position="relative"
+        >
           <Image
             source={{ uri: bannerUrl }}
             style={styles.banner}
             contentFit="cover"
             transition={200}
           />
-          <View style={styles.bannerOverlay} />
-        </View>
+          <Box
+            position="absolute"
+            top={0}
+            left={0}
+            right={0}
+            bottom={0}
+            backgroundColor="rgba(0, 0, 0, 0.3)"
+          />
+        </Box>
       )}
 
       {/* Header with Cover and Title */}
-      <View style={[styles.header, !bannerUrl && styles.headerNoBanner]}>
+      <HStack
+        paddingX="md"
+        style={{ marginTop: bannerUrl ? -60 : 16 }}
+        gap="md"
+      >
         {/* Cover Image */}
-        <View style={styles.coverContainer}>
+        <Box
+          width={COVER_WIDTH}
+          height={COVER_HEIGHT}
+          borderRadius="lg"
+          overflow="hidden"
+          shadow="lg"
+        >
           {coverUrl ? (
             <Image
               source={{ uri: coverUrl }}
@@ -192,19 +223,19 @@ export function AnimeDetailContent({ animeId, isFullScreen = false }: AnimeDetai
               transition={200}
             />
           ) : (
-            <View style={[styles.coverPlaceholder, { backgroundColor: `${textColor}20` }]} />
+            <Box flex={1} background="surfaceSecondary" />
           )}
-        </View>
+        </Box>
 
         {/* Title and Basic Info */}
-        <View style={styles.headerInfo}>
-          <ThemedText type="subtitle" numberOfLines={3} style={styles.title}>
+        <VStack flex={1} style={{ paddingTop: 70 }} space="xs">
+          <Text variant="heading3" numberOfLines={3} style={styles.title}>
             {title}
-          </ThemedText>
+          </Text>
           {anime.title.native && anime.title.native !== title && (
-            <ThemedText style={[styles.nativeTitle, { color: iconColor }]} numberOfLines={1}>
+            <Text color="textSecondary" variant="caption" numberOfLines={1}>
               {anime.title.native}
-            </ThemedText>
+            </Text>
           )}
 
           {/* Actions */}
@@ -215,213 +246,86 @@ export function AnimeDetailContent({ animeId, isFullScreen = false }: AnimeDetai
             onToggleWatched={toggleWatched}
             onToggleWatchlist={toggleWatchlist}
           />
-        </View>
-      </View>
+        </VStack>
+      </HStack>
 
       {/* Quick Info Row */}
-      <View style={styles.infoRow}>
+      <Inline space="xs" paddingX="md" marginTop="md">
         {formatStatus(anime.status) && (
-          <View style={[styles.infoPill, { backgroundColor: `${textColor}10` }]}>
-            <ThemedText style={styles.infoPillText}>
-              {formatStatus(anime.status)}
-            </ThemedText>
-          </View>
+          <Badge variant="default" label={formatStatus(anime.status)!} size="sm" />
         )}
         {anime.format && (
-          <View style={[styles.infoPill, { backgroundColor: `${textColor}10` }]}>
-            <ThemedText style={styles.infoPillText}>{anime.format}</ThemedText>
-          </View>
+          <Badge variant="default" label={anime.format} size="sm" />
         )}
         {anime.episodes && (
-          <View style={[styles.infoPill, { backgroundColor: `${textColor}10` }]}>
-            <ThemedText style={styles.infoPillText}>
-              {anime.episodes} Episodes
-            </ThemedText>
-          </View>
+          <Badge variant="default" label={`${anime.episodes} Episodes`} size="sm" />
         )}
         {formatSeasonYear() && (
-          <View style={[styles.infoPill, { backgroundColor: `${textColor}10` }]}>
-            <ThemedText style={styles.infoPillText}>
-              {formatSeasonYear()}
-            </ThemedText>
-          </View>
+          <Badge variant="default" label={formatSeasonYear()!} size="sm" />
         )}
-      </View>
+      </Inline>
 
       {/* Genres */}
       {anime.genres && anime.genres.length > 0 && (
-        <View style={styles.section}>
-          <ThemedText type="defaultSemiBold" style={styles.sectionTitle}>
-            Genres
-          </ThemedText>
-          <View style={styles.genreRow}>
+        <VStack paddingX="md" marginTop="lg">
+          <Box marginBottom="sm">
+            <Text variant="body" weight="semibold">
+              Genres
+            </Text>
+          </Box>
+          <Inline space="xs">
             {anime.genres.map((genre) => (
-              <View
-                key={genre}
-                style={[styles.genrePill, { backgroundColor: `${tintColor}20` }]}
-              >
-                <ThemedText style={[styles.genrePillText, { color: tintColor }]}>
-                  {genre}
-                </ThemedText>
-              </View>
+              <Chip key={genre} label={genre} size="sm" />
             ))}
-          </View>
-        </View>
+          </Inline>
+        </VStack>
       )}
 
       {/* Description */}
       {cleanDescription(anime.description) && (
-        <View style={styles.section}>
-          <ThemedText type="defaultSemiBold" style={styles.sectionTitle}>
-            Synopsis
-          </ThemedText>
-          <ThemedText style={styles.description}>
+        <VStack paddingX="md" marginTop="lg">
+          <Box marginBottom="sm">
+            <Text variant="body" weight="semibold">
+              Synopsis
+            </Text>
+          </Box>
+          <Text variant="body" style={styles.description}>
             {cleanDescription(anime.description)}
-          </ThemedText>
-        </View>
+          </Text>
+        </VStack>
       )}
 
       {/* Spacer for bottom */}
-      <View style={[styles.bottomSpacer, isFullScreen && { height: insets.bottom + 40 }]} />
+      <Box height={isFullScreen ? insets.bottom + 40 : 40} />
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  loadingContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  errorContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 20,
-  },
-  errorText: {
-    textAlign: 'center',
-    opacity: 0.6,
-  },
-  topBar: {
-    position: 'absolute',
-    top: 12,
-    right: 12,
-    zIndex: 10,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  closeButton: {
-    borderRadius: 20,
-    padding: 4,
-  },
   scrollView: {
     flex: 1,
   },
   scrollContent: {
     paddingBottom: 40,
   },
-  bannerContainer: {
-    width: SCREEN_WIDTH,
-    height: 175,
-    position: 'relative',
-  },
-  bannerContainerFull: {
-    height: 220,
+  closeButton: {
+    borderRadius: 20,
+    padding: 4,
   },
   banner: {
     width: '100%',
     height: '100%',
   },
-  bannerOverlay: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0, 0, 0, 0.3)',
-  },
-  header: {
-    flexDirection: 'row',
-    paddingHorizontal: 16,
-    marginTop: -60,
-    gap: 16,
-  },
-  headerNoBanner: {
-    marginTop: 16,
-  },
-  coverContainer: {
-    width: COVER_WIDTH,
-    height: COVER_HEIGHT,
-    borderRadius: 12,
-    overflow: 'hidden',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 8,
-  },
   cover: {
     width: '100%',
     height: '100%',
-  },
-  coverPlaceholder: {
-    width: '100%',
-    height: '100%',
-    borderRadius: 12,
-  },
-  headerInfo: {
-    flex: 1,
-    paddingTop: 70,
-    gap: 4,
   },
   title: {
     fontSize: 18,
     lineHeight: 22,
   },
-  nativeTitle: {
-    fontSize: 13,
-    marginTop: 2,
-  },
-  infoRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    paddingHorizontal: 16,
-    marginTop: 16,
-    gap: 8,
-  },
-  infoPill: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 16,
-  },
-  infoPillText: {
-    fontSize: 13,
-    fontWeight: '500',
-  },
-  section: {
-    paddingHorizontal: 16,
-    marginTop: 24,
-  },
-  sectionTitle: {
-    marginBottom: 12,
-  },
-  genreRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-  },
-  genrePill: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 20,
-  },
-  genrePillText: {
-    fontSize: 13,
-    fontWeight: '500',
-  },
   description: {
     lineHeight: 22,
     opacity: 0.85,
-  },
-  bottomSpacer: {
-    height: 40,
   },
 });

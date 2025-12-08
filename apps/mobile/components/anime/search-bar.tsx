@@ -1,8 +1,7 @@
 import { StyleSheet, TextInput, View, Pressable } from 'react-native';
 import { SymbolView } from 'expo-symbols';
 
-import { useThemeColor } from '@/hooks/use-theme-color';
-import { Colors } from '@/constants/theme';
+import { useTheme } from '@miru/shared/design-system';
 
 interface SearchBarProps {
   value: string;
@@ -15,13 +14,11 @@ export function SearchBar({
   onChangeText,
   placeholder = 'Search anime...',
 }: SearchBarProps) {
-  const backgroundColor = useThemeColor({}, 'background');
-  const textColor = useThemeColor({}, 'text');
-  const iconColor = useThemeColor({}, 'icon');
-  const placeholderColor = useThemeColor(
-    { light: Colors.light.icon, dark: Colors.dark.icon },
-    'icon'
-  );
+  const { colors } = useTheme();
+  const backgroundColor = colors.background;
+  const textColor = colors.text;
+  const iconColor = colors.icon;
+  const placeholderColor = colors.icon;
 
   const handleClear = () => {
     onChangeText('');

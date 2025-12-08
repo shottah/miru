@@ -1,7 +1,5 @@
 import { useCallback, useState, useMemo } from 'react';
 import {
-  StyleSheet,
-  View,
   Pressable,
   TextInput,
   FlatList,
@@ -10,25 +8,25 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
-import { ThemedView } from '@/components/themed-view';
-import { ThemedText } from '@/components/themed-text';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import {
+  Box,
+  Text,
+  HStack,
+  Icon,
+  useTheme,
+} from '@miru/shared/design-system';
 import { SortPillBar } from '@/components/library/sort-pill-bar';
 import { CollectionAnimeItem } from '@/components/collections';
 import { useCollection } from '@/hooks/use-collection';
 import { useLibrary } from '@/hooks/use-library';
-import { useThemeColor } from '@/hooks/use-theme-color';
-import { useColorScheme } from '@/hooks/use-color-scheme';
 import { triggerLightHaptic } from '@/utils/haptics';
 import type { LibraryItem } from '@miru/shared';
 
 export default function SelectionScreen() {
   const { key, slot } = useLocalSearchParams<{ key: string; slot: string }>();
   const router = useRouter();
-  const textColor = useThemeColor({}, 'text');
-  const tintColor = useThemeColor({}, 'tint');
-  const colorScheme = useColorScheme();
-  const isDark = colorScheme === 'dark';
+  const { colors, colorMode } = useTheme();
+  const isDark = colorMode === 'dark';
 
   const slotIndex = parseInt(slot || '0', 10);
 
@@ -108,36 +106,34 @@ export default function SelectionScreen() {
   const keyExtractor = useCallback((item: LibraryItem) => item.anime.id.toString(), []);
 
   return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
+    <Box flex={1} background="background">
+      <SafeAreaView style={{ flex: 1 }} edges={['top', 'bottom']}>
         {/* Header */}
-        <View style={styles.header}>
-          <Pressable onPress={handleBack} style={styles.backButton} hitSlop={8}>
-            <IconSymbol name="chevron.left" size={24} color={textColor} />
+        <HStack alignY="center" paddingX="xs" paddingY="sm">
+          <Pressable onPress={handleBack} hitSlop={8} style={{ width: 44, height: 44, justifyContent: 'center', alignItems: 'center' }}>
+            <Icon name="chevron.left" size={24} color="text" />
           </Pressable>
-          <ThemedText style={styles.headerTitle}>
+          <Text variant="body" weight="semibold" style={{ flex: 1, textAlign: 'center', fontSize: 18 }}>
             Select for Position #{slotIndex + 1}
-          </ThemedText>
-          <View style={styles.headerSpacer} />
-        </View>
+          </Text>
+          <Box width={44} />
+        </HStack>
 
         {/* Search Bar */}
-        <View style={styles.searchContainer}>
-          <View
-            style={[
-              styles.searchBar,
-              {
-                backgroundColor: isDark
-                  ? 'rgba(255,255,255,0.08)'
-                  : 'rgba(0,0,0,0.05)',
-              },
-            ]}
+        <Box paddingX="md" paddingBottom="xs">
+          <HStack
+            alignY="center"
+            paddingX="sm"
+            paddingY="sm"
+            borderRadius="md"
+            space="xs"
+            style={{ backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)' }}
           >
-            <IconSymbol name="magnifyingglass" size={18} color={`${textColor}60`} />
+            <Icon name="magnifyingglass" size={18} rawColor={`${colors.text}60`} />
             <TextInput
-              style={[styles.searchInput, { color: textColor }]}
+              style={{ flex: 1, fontSize: 16, color: colors.text, paddingVertical: 0 }}
               placeholder="Search your library..."
-              placeholderTextColor={`${textColor}50`}
+              placeholderTextColor={`${colors.text}50`}
               value={searchQuery}
               onChangeText={setSearchQuery}
               autoCapitalize="none"
@@ -145,127 +141,47 @@ export default function SelectionScreen() {
             />
             {searchQuery.length > 0 && (
               <Pressable onPress={() => setSearchQuery('')}>
-                <IconSymbol name="xmark.circle.fill" size={18} color={`${textColor}40`} />
+                <Icon name="xmark.circle.fill" size={18} rawColor={`${colors.text}40`} />
               </Pressable>
             )}
-          </View>
-        </View>
+          </HStack>
+        </Box>
 
         {/* Sort Pills */}
-        <View style={styles.sortContainer}>
+        <Box paddingBottom="xs">
           <SortPillBar sortState={sortState} onCyclePill={cyclePill} />
-        </View>
+        </Box>
 
         {/* Error Message */}
         {error && (
-          <View style={styles.errorContainer}>
-            <ThemedText style={styles.errorText}>{error}</ThemedText>
-          </View>
+          <Box marginX="md" marginBottom="xs" padding="sm" borderRadius="md" backgroundColor="rgba(255, 59, 48, 0.1)">
+            <Text style={{ color: '#FF3B30', fontSize: 14 }}>{error}</Text>
+          </Box>
         )}
 
         {/* Loading State */}
         {isLoading ? (
-          <View style={styles.loadingContainer}>
-            <ActivityIndicator size="large" color={tintColor} />
-          </View>
+          <Box flex={1} justifyContent="center" alignItems="center">
+            <ActivityIndicator size="large" color={colors.primary} />
+          </Box>
         ) : filteredItems.length === 0 ? (
-          <View style={styles.emptyContainer}>
-            <ThemedText style={[styles.emptyText, { color: `${textColor}60` }]}>
+          <Box flex={1} justifyContent="center" alignItems="center" paddingX="xl">
+            <Text color="textSecondary" align="center" variant="body" style={{ fontSize: 16 }}>
               {searchQuery
                 ? 'No anime found matching your search'
                 : 'Add anime to your library first'}
-            </ThemedText>
-          </View>
+            </Text>
+          </Box>
         ) : (
           <FlatList
             data={filteredItems}
             renderItem={renderItem}
             keyExtractor={keyExtractor}
-            contentContainerStyle={styles.listContent}
+            contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 16 }}
             showsVerticalScrollIndicator={false}
           />
         )}
       </SafeAreaView>
-    </ThemedView>
+    </Box>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  safeArea: {
-    flex: 1,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 8,
-    paddingVertical: 12,
-  },
-  backButton: {
-    width: 44,
-    height: 44,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  headerTitle: {
-    fontSize: 18,
-    fontWeight: '600',
-    flex: 1,
-    textAlign: 'center',
-  },
-  headerSpacer: {
-    width: 44,
-  },
-  searchContainer: {
-    paddingHorizontal: 16,
-    paddingBottom: 8,
-  },
-  searchBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    borderRadius: 10,
-    gap: 8,
-  },
-  searchInput: {
-    flex: 1,
-    fontSize: 16,
-    paddingVertical: 0,
-  },
-  sortContainer: {
-    paddingBottom: 8,
-  },
-  errorContainer: {
-    marginHorizontal: 16,
-    marginBottom: 8,
-    padding: 12,
-    backgroundColor: 'rgba(255, 59, 48, 0.1)',
-    borderRadius: 8,
-  },
-  errorText: {
-    color: '#FF3B30',
-    fontSize: 14,
-  },
-  loadingContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  emptyContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: 32,
-  },
-  emptyText: {
-    fontSize: 16,
-    textAlign: 'center',
-  },
-  listContent: {
-    paddingHorizontal: 16,
-    paddingBottom: 16,
-  },
-});

@@ -1,20 +1,23 @@
-import { StyleSheet, View, Pressable } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { ThemedView } from '@/components/themed-view';
-import { ThemedText } from '@/components/themed-text';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { SettingsSection } from '@/components/settings';
+import {
+  Box,
+  Text,
+  HStack,
+  Icon,
+  SettingsSection,
+  useTheme,
+  useColorMode,
+} from '@miru/shared/design-system';
 import { useThemeStore, ThemePreference } from '@/stores/theme-store';
-import { useColorScheme } from '@/hooks/use-color-scheme';
-import { Colors } from '@/constants/theme';
 import { triggerSelectionHaptic } from '@/utils/haptics';
 
 interface ThemeOption {
   value: ThemePreference;
   label: string;
   description: string;
-  icon: string;
+  icon: 'gearshape.fill' | 'sun.max.fill' | 'moon.fill';
 }
 
 const themeOptions: ThemeOption[] = [
@@ -41,9 +44,8 @@ const themeOptions: ThemeOption[] = [
 export default function AppearanceScreen() {
   const themePreference = useThemeStore((state) => state.themePreference);
   const setThemePreference = useThemeStore((state) => state.setThemePreference);
-  const colorScheme = useColorScheme();
-  const colors = Colors[colorScheme];
-  const isDark = colorScheme === 'dark';
+  const { colors } = useTheme();
+  const { isDark } = useColorMode();
 
   const handleSelect = (value: ThemePreference) => {
     if (value !== themePreference) {
@@ -53,8 +55,8 @@ export default function AppearanceScreen() {
   };
 
   return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea} edges={['bottom']}>
+    <Box flex={1} background="background">
+      <SafeAreaView style={{ flex: 1, paddingHorizontal: 16, paddingTop: 16 }} edges={['bottom']}>
         <SettingsSection title="Theme">
           {themeOptions.map((option, index) => {
             const isSelected = themePreference === option.value;
@@ -73,53 +75,50 @@ export default function AppearanceScreen() {
                 ]}
                 onPress={() => handleSelect(option.value)}
               >
-                <View
-                  style={[
-                    styles.iconContainer,
-                    {
-                      backgroundColor: isDark
-                        ? 'rgba(255,255,255,0.1)'
-                        : 'rgba(0,0,0,0.05)',
-                    },
-                  ]}
-                >
-                  <IconSymbol
-                    name={option.icon as any}
-                    size={20}
-                    color={isSelected ? colors.tint : colors.icon}
-                  />
-                </View>
-                <View style={styles.textContainer}>
-                  <ThemedText
-                    style={[
-                      styles.label,
-                      isSelected && { color: colors.tint },
-                    ]}
+                <HStack space="md" alignY="center" style={{ flex: 1 }}>
+                  <Box
+                    width={36}
+                    height={36}
+                    borderRadius="sm"
+                    alignItems="center"
+                    justifyContent="center"
+                    backgroundColor={isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.05)'}
                   >
-                    {option.label}
-                  </ThemedText>
-                  <ThemedText style={styles.description}>
-                    {option.description}
-                  </ThemedText>
-                </View>
-                {isSelected && (
-                  <IconSymbol
-                    name="checkmark"
-                    size={20}
-                    color={colors.tint}
-                    weight="semibold"
-                  />
-                )}
+                    <Icon
+                      name={option.icon}
+                      size="md"
+                      color={isSelected ? 'primary' : 'icon'}
+                    />
+                  </Box>
+                  <Box flex={1}>
+                    <Text
+                      variant="body"
+                      weight="medium"
+                      color={isSelected ? 'primary' : 'text'}
+                    >
+                      {option.label}
+                    </Text>
+                    <Text variant="caption" color="textSecondary" style={{ marginTop: 2 }}>
+                      {option.description}
+                    </Text>
+                  </Box>
+                  {isSelected && (
+                    <Icon
+                      name="checkmark"
+                      size="md"
+                      color="primary"
+                      weight="semibold"
+                    />
+                  )}
+                </HStack>
                 {!isLast && (
-                  <View
-                    style={[
-                      styles.separator,
-                      {
-                        backgroundColor: isDark
-                          ? 'rgba(255,255,255,0.1)'
-                          : 'rgba(0,0,0,0.1)',
-                      },
-                    ]}
+                  <Box
+                    position="absolute"
+                    bottom={0}
+                    left={64}
+                    right={0}
+                    height={StyleSheet.hairlineWidth}
+                    backgroundColor={isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)'}
                   />
                 )}
               </Pressable>
@@ -127,50 +126,15 @@ export default function AppearanceScreen() {
           })}
         </SettingsSection>
       </SafeAreaView>
-    </ThemedView>
+    </Box>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: 16,
-    paddingTop: 16,
-  },
   option: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingVertical: 12,
     paddingHorizontal: 16,
-  },
-  iconContainer: {
-    width: 36,
-    height: 36,
-    borderRadius: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 12,
-  },
-  textContainer: {
-    flex: 1,
-  },
-  label: {
-    fontSize: 16,
-    fontWeight: '500',
-  },
-  description: {
-    fontSize: 13,
-    opacity: 0.6,
-    marginTop: 2,
-  },
-  separator: {
-    position: 'absolute',
-    bottom: 0,
-    left: 64,
-    right: 0,
-    height: StyleSheet.hairlineWidth,
   },
 });

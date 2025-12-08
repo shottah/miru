@@ -1,12 +1,9 @@
 import { memo, useCallback, useMemo } from 'react';
-import { StyleSheet, View, Pressable, Text } from 'react-native';
+import { StyleSheet, View, Pressable, Text as RNText } from 'react-native';
 import { Image } from 'expo-image';
 
-import { ThemedText } from '@/components/themed-text';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { Text, Icon, useTheme } from '@miru/shared/design-system';
 import { StarRatingBadge } from '@/components/anime/star-rating-badge';
-import { useThemeColor } from '@/hooks/use-theme-color';
-import { useColorScheme } from '@/hooks/use-color-scheme';
 import type { AnimeMedia, LibraryInteraction } from '@miru/shared';
 
 interface CollectionAnimeItemProps {
@@ -61,10 +58,9 @@ export const CollectionAnimeItem = memo(function CollectionAnimeItem({
   disabled = false,
   disabledReason,
 }: CollectionAnimeItemProps) {
-  const textColor = useThemeColor({}, 'text');
-  const tintColor = useThemeColor({}, 'tint');
-  const colorScheme = useColorScheme();
-  const isDark = colorScheme === 'dark';
+  const { colors, isDark } = useTheme();
+  const textColor = colors.text;
+  const tintColor = colors.primary;
 
   const title = useMemo(
     () => anime.title.english || anime.title.romaji || anime.title.native || 'Unknown',
@@ -122,7 +118,7 @@ export const CollectionAnimeItem = memo(function CollectionAnimeItem({
             { backgroundColor: getRankBackgroundColor(rank, isDark) },
           ]}
         >
-          <Text
+          <RNText
             style={[
               styles.rankText,
               compact && styles.rankTextCompact,
@@ -131,7 +127,7 @@ export const CollectionAnimeItem = memo(function CollectionAnimeItem({
             ]}
           >
             #{rank}
-          </Text>
+          </RNText>
         </View>
       )}
 
@@ -152,9 +148,9 @@ export const CollectionAnimeItem = memo(function CollectionAnimeItem({
 
       {/* Content */}
       <View style={styles.content}>
-        <ThemedText style={[styles.title, compact && styles.titleCompact]} numberOfLines={2}>
+        <Text style={[styles.title, compact && styles.titleCompact]} numberOfLines={2}>
           {title}
-        </ThemedText>
+        </Text>
 
         {/* Score Badge */}
         {score && (
@@ -165,16 +161,16 @@ export const CollectionAnimeItem = memo(function CollectionAnimeItem({
 
         {/* Interaction Badges */}
         {interactionBadges && (
-          <ThemedText style={[styles.interactionText, { color: `${textColor}60` }]}>
+          <Text style={[styles.interactionText, { color: `${textColor}60` }]}>
             {interactionBadges}
-          </ThemedText>
+          </Text>
         )}
 
         {/* Disabled Reason */}
         {disabled && disabledReason && (
-          <ThemedText style={[styles.disabledReason, { color: `${textColor}50` }]}>
+          <Text style={[styles.disabledReason, { color: `${textColor}50` }]}>
             {disabledReason}
-          </ThemedText>
+          </Text>
         )}
       </View>
 
@@ -183,7 +179,7 @@ export const CollectionAnimeItem = memo(function CollectionAnimeItem({
         <View style={styles.checkboxContainer}>
           {isSelected ? (
             <View style={[styles.checkbox, styles.checkboxSelected, { backgroundColor: tintColor }]}>
-              <IconSymbol name="checkmark" size={16} color="#fff" />
+              <Icon name="checkmark" size={16} rawColor="#fff" />
             </View>
           ) : (
             <View

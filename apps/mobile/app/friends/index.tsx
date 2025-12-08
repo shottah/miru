@@ -10,12 +10,16 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 
-import { ThemedView } from '@/components/themed-view';
-import { ThemedText } from '@/components/themed-text';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { useThemeColor } from '@/hooks/use-theme-color';
-import { useColorScheme } from '@/hooks/use-color-scheme';
-import { Colors } from '@/constants/theme';
+import {
+  Box,
+  Text,
+  H1,
+  HStack,
+  VStack,
+  Icon,
+  Avatar,
+  useTheme,
+} from '@miru/shared/design-system';
 import { useFriends } from '@/hooks/use-friends';
 import type { FriendshipWithUser, FriendRequest } from '@/types/friends';
 
@@ -23,12 +27,7 @@ type TabType = 'friends' | 'requests';
 
 export default function FriendsScreen() {
   const router = useRouter();
-  const colorScheme = useColorScheme();
-  const colors = Colors[colorScheme ?? 'light'];
-  const isDark = colorScheme === 'dark';
-  const textColor = useThemeColor({}, 'text');
-  const iconColor = useThemeColor({}, 'icon');
-  const tintColor = useThemeColor({}, 'tint');
+  const { colors, isDark } = useTheme();
 
   const [activeTab, setActiveTab] = useState<TabType>('friends');
 
@@ -93,187 +92,176 @@ export default function FriendsScreen() {
   const renderFriendItem = useCallback(
     ({ item }: { item: FriendshipWithUser }) => {
       const displayName = item.friend.username || item.friend.email || 'User';
-      const initial = displayName.charAt(0).toUpperCase();
 
       return (
-        <View style={styles.friendRow}>
-          <View
-            style={[
-              styles.avatar,
-              { backgroundColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.05)' },
-            ]}
-          >
-            <ThemedText style={[styles.avatarText, { color: tintColor }]}>
-              {initial}
-            </ThemedText>
-          </View>
-          <View style={styles.friendInfo}>
-            <ThemedText style={styles.friendName} numberOfLines={1}>
+        <HStack space="md" style={styles.friendRow} alignY="center">
+          <Avatar
+            fallback={displayName}
+            size="md"
+          />
+          <VStack style={styles.friendInfo}>
+            <Text variant="body" weight="medium" numberOfLines={1}>
               {item.friend.username ? `@${item.friend.username}` : displayName}
-            </ThemedText>
+            </Text>
             {item.friend.username && item.friend.email && (
-              <ThemedText style={[styles.friendEmail, { color: iconColor }]} numberOfLines={1}>
+              <Text variant="caption" color="textSecondary" numberOfLines={1}>
                 {item.friend.email}
-              </ThemedText>
+              </Text>
             )}
-          </View>
+          </VStack>
           <Pressable
             style={styles.actionButton}
             onPress={() => handleRemoveFriend(item)}
             hitSlop={8}
           >
-            <IconSymbol name="person.crop.circle.badge.xmark" size={22} color={iconColor} />
+            <Icon name="person.crop.circle.badge.xmark" size={22} color="icon" />
           </Pressable>
-        </View>
+        </HStack>
       );
     },
-    [isDark, tintColor, iconColor, handleRemoveFriend]
+    [handleRemoveFriend]
   );
 
   const renderRequestItem = useCallback(
     ({ item }: { item: FriendRequest }) => {
       const displayName = item.sender.username || item.sender.email || 'User';
-      const initial = displayName.charAt(0).toUpperCase();
 
       return (
-        <View style={styles.friendRow}>
-          <View
-            style={[
-              styles.avatar,
-              { backgroundColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.05)' },
-            ]}
-          >
-            <ThemedText style={[styles.avatarText, { color: tintColor }]}>
-              {initial}
-            </ThemedText>
-          </View>
-          <View style={styles.friendInfo}>
-            <ThemedText style={styles.friendName} numberOfLines={1}>
+        <HStack space="md" style={styles.friendRow} alignY="center">
+          <Avatar
+            fallback={displayName}
+            size="md"
+          />
+          <VStack style={styles.friendInfo}>
+            <Text variant="body" weight="medium" numberOfLines={1}>
               {item.sender.username ? `@${item.sender.username}` : displayName}
-            </ThemedText>
+            </Text>
             {item.sender.username && item.sender.email && (
-              <ThemedText style={[styles.friendEmail, { color: iconColor }]} numberOfLines={1}>
+              <Text variant="caption" color="textSecondary" numberOfLines={1}>
                 {item.sender.email}
-              </ThemedText>
+              </Text>
             )}
-          </View>
-          <View style={styles.requestActions}>
+          </VStack>
+          <HStack space="sm">
             <Pressable
-              style={[styles.requestButton, styles.acceptButton, { backgroundColor: tintColor }]}
+              style={[styles.requestButton, { backgroundColor: colors.primary }]}
               onPress={() => handleAcceptRequest(item)}
             >
-              <IconSymbol name="checkmark" size={18} color={isDark ? '#000' : '#fff'} />
+              <Icon name="checkmark" size={18} color={isDark ? 'background' : 'textOnPrimary'} />
             </Pressable>
             <Pressable
               style={[
                 styles.requestButton,
-                styles.declineButton,
                 { backgroundColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)' },
               ]}
               onPress={() => handleDeclineRequest(item)}
             >
-              <IconSymbol name="xmark" size={18} color={iconColor} />
+              <Icon name="xmark" size={18} color="icon" />
             </Pressable>
-          </View>
-        </View>
+          </HStack>
+        </HStack>
       );
     },
-    [isDark, tintColor, iconColor, handleAcceptRequest, handleDeclineRequest]
+    [colors.primary, isDark, handleAcceptRequest, handleDeclineRequest]
   );
 
   const renderEmptyFriends = () => (
-    <View style={styles.emptyContainer}>
-      <IconSymbol name="person.2.fill" size={48} color={iconColor} />
-      <ThemedText style={[styles.emptyText, { color: iconColor }]}>
+    <VStack space="md" style={styles.emptyContainer} align="center">
+      <Icon name="person.2.fill" size={48} color="icon" />
+      <Text variant="body" weight="medium" color="textSecondary">
         No friends yet
-      </ThemedText>
-      <ThemedText style={[styles.emptySubtext, { color: iconColor }]}>
+      </Text>
+      <Text variant="caption" color="textSecondary" align="center">
         Add friends to see them here!
-      </ThemedText>
-    </View>
+      </Text>
+    </VStack>
   );
 
   const renderEmptyRequests = () => (
-    <View style={styles.emptyContainer}>
-      <IconSymbol name="clock" size={48} color={iconColor} />
-      <ThemedText style={[styles.emptyText, { color: iconColor }]}>
+    <VStack space="md" style={styles.emptyContainer} align="center">
+      <Icon name="clock" size={48} color="icon" />
+      <Text variant="body" weight="medium" color="textSecondary">
         No pending requests
-      </ThemedText>
-      <ThemedText style={[styles.emptySubtext, { color: iconColor }]}>
+      </Text>
+      <Text variant="caption" color="textSecondary" align="center">
         Friend requests will appear here
-      </ThemedText>
-    </View>
+      </Text>
+    </VStack>
   );
 
   const isLoading = activeTab === 'friends' ? isLoadingFriends : isLoadingPending;
   const data = activeTab === 'friends' ? friends : pendingRequests;
 
   return (
-    <ThemedView style={styles.container}>
+    <Box flex={1} background="background">
       <SafeAreaView style={styles.safeArea} edges={['top']}>
         {/* Header */}
-        <View style={styles.header}>
+        <HStack space="sm" style={styles.header} alignY="center">
           <Pressable style={styles.backButton} onPress={handleBack} hitSlop={8}>
-            <IconSymbol name="chevron.left" size={24} color={tintColor} />
+            <Icon name="chevron.left" size={24} color="primary" />
           </Pressable>
-          <ThemedText type="title" style={styles.headerTitle}>Friends</ThemedText>
-        </View>
+          <H1 style={styles.headerTitle}>Friends</H1>
+        </HStack>
 
         {/* Tab Bar */}
-        <View style={styles.tabBar}>
+        <HStack style={styles.tabBar}>
           <Pressable
             style={[
               styles.tab,
-              activeTab === 'friends' && [styles.activeTab, { borderBottomColor: tintColor }],
+              activeTab === 'friends' && [styles.activeTab, { borderBottomColor: colors.primary }],
             ]}
             onPress={() => setActiveTab('friends')}
           >
-            <ThemedText
+            <Text
+              variant="body"
+              weight="medium"
               style={[
                 styles.tabText,
-                activeTab === 'friends' && { color: tintColor },
+                activeTab === 'friends' && { color: colors.primary },
               ]}
             >
               Friends ({friendsTotal})
-            </ThemedText>
+            </Text>
           </Pressable>
           <Pressable
             style={[
               styles.tab,
-              activeTab === 'requests' && [styles.activeTab, { borderBottomColor: tintColor }],
+              activeTab === 'requests' && [styles.activeTab, { borderBottomColor: colors.primary }],
             ]}
             onPress={() => setActiveTab('requests')}
           >
-            <ThemedText
+            <Text
+              variant="body"
+              weight="medium"
               style={[
                 styles.tabText,
-                activeTab === 'requests' && { color: tintColor },
+                activeTab === 'requests' && { color: colors.primary },
               ]}
             >
               Requests ({pendingRequestsTotal})
-            </ThemedText>
+            </Text>
             {pendingRequestsTotal > 0 && (
-              <View style={[styles.tabBadge, { backgroundColor: tintColor }]}>
-                <ThemedText style={styles.tabBadgeText} lightColor="#fff" darkColor="#000">
+              <View style={[styles.tabBadge, { backgroundColor: colors.primary }]}>
+                <Text variant="caption" weight="semibold" color={isDark ? 'background' : 'textOnPrimary'}>
                   {pendingRequestsTotal}
-                </ThemedText>
+                </Text>
               </View>
             )}
           </Pressable>
-        </View>
+        </HStack>
 
         {/* Error Message */}
         {error && (
-          <View style={styles.errorContainer}>
-            <ThemedText style={styles.errorText}>{error}</ThemedText>
-          </View>
+          <Box marginX="lg" marginTop="sm" padding="md" borderRadius="md" style={styles.errorContainer}>
+            <Text color="error">{error}</Text>
+          </Box>
         )}
 
         {/* Content */}
         {isLoading && data.length === 0 ? (
-          <View style={styles.loadingContainer}>
-            <ActivityIndicator size="large" color={tintColor} />
-          </View>
+          <Box flex={1} justifyContent="center" alignItems="center">
+            <ActivityIndicator size="large" color={colors.primary} />
+          </Box>
         ) : (
           <FlatList
             data={data as (FriendshipWithUser | FriendRequest)[]}
@@ -291,32 +279,25 @@ export default function FriendsScreen() {
           />
         )}
       </SafeAreaView>
-    </ThemedView>
+    </Box>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
   safeArea: {
     flex: 1,
   },
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
     paddingHorizontal: 16,
     paddingVertical: 12,
   },
   backButton: {
     padding: 4,
-    marginRight: 8,
   },
   headerTitle: {
     flex: 1,
   },
   tabBar: {
-    flexDirection: 'row',
     borderBottomWidth: 1,
     borderBottomColor: 'rgba(128,128,128,0.2)',
   },
@@ -334,8 +315,6 @@ const styles = StyleSheet.create({
     borderBottomWidth: 2,
   },
   tabText: {
-    fontSize: 15,
-    fontWeight: '500',
     opacity: 0.7,
   },
   tabBadge: {
@@ -346,67 +325,22 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 5,
   },
-  tabBadgeText: {
-    fontSize: 11,
-    fontWeight: '600',
-  },
   errorContainer: {
-    marginHorizontal: 16,
-    marginTop: 8,
-    padding: 12,
     backgroundColor: 'rgba(255, 59, 48, 0.1)',
-    borderRadius: 8,
-  },
-  errorText: {
-    color: '#FF3B30',
-    fontSize: 14,
-  },
-  loadingContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
   },
   listContent: {
     paddingVertical: 8,
     flexGrow: 1,
   },
   friendRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
     paddingHorizontal: 16,
     paddingVertical: 12,
-    gap: 12,
-  },
-  avatar: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  avatarText: {
-    fontSize: 18,
-    fontWeight: '600',
   },
   friendInfo: {
     flex: 1,
-    justifyContent: 'center',
-  },
-  friendName: {
-    fontSize: 16,
-    fontWeight: '500',
-  },
-  friendEmail: {
-    fontSize: 13,
-    marginTop: 2,
-    opacity: 0.7,
   },
   actionButton: {
     padding: 8,
-  },
-  requestActions: {
-    flexDirection: 'row',
-    gap: 8,
   },
   requestButton: {
     width: 36,
@@ -415,24 +349,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  acceptButton: {},
-  declineButton: {},
   emptyContainer: {
     flex: 1,
     justifyContent: 'center',
-    alignItems: 'center',
     paddingHorizontal: 32,
     paddingBottom: 100,
-    gap: 12,
-  },
-  emptyText: {
-    fontSize: 18,
-    fontWeight: '500',
-    marginTop: 8,
-  },
-  emptySubtext: {
-    fontSize: 14,
-    textAlign: 'center',
-    opacity: 0.7,
   },
 });

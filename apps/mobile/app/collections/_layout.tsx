@@ -1,15 +1,13 @@
 import { Slot } from 'expo-router';
-import { View } from 'react-native';
 
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { Box, useTheme } from '@miru/shared/design-system';
 
 export default function CollectionsLayout() {
-  const colorScheme = useColorScheme();
-  const backgroundColor = colorScheme === 'dark' ? '#151718' : '#fff';
+  const { colors } = useTheme();
 
   return (
-    <View style={{ flex: 1, backgroundColor }}>
+    <Box flex={1} backgroundColor={colors.background}>
       <Slot />
-    </View>
+    </Box>
   );
 }

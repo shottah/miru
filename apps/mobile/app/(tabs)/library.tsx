@@ -1,7 +1,5 @@
 import { useCallback, useEffect, memo, useRef } from 'react';
 import {
-  StyleSheet,
-  View,
   FlatList,
   ActivityIndicator,
   ListRenderItemInfo,
@@ -12,15 +10,12 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 
-import { ThemedView } from '@/components/themed-view';
-import { ThemedText } from '@/components/themed-text';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { Box, H1, Text, VStack, Icon, useTheme } from '@miru/shared/design-system';
 import { AnimeCard, CARD_HEIGHT } from '@/components/anime/anime-card';
 import { SortPillBar } from '@/components/library/sort-pill-bar';
 import { withRefreshable, RefreshableProps } from '@/hoc/with-refreshable';
 import { useLibrary } from '@/hooks/use-library';
 import { useAuth } from '@/hooks/use-auth';
-import { useThemeColor } from '@/hooks/use-theme-color';
 import type { LibraryItem, AnimeMedia, SortPillState } from '@miru/shared';
 
 // Enable LayoutAnimation on Android
@@ -53,8 +48,7 @@ const LibraryCard = memo(
 function LibraryScreen({ refreshControl, registerRefresh }: RefreshableProps) {
   const router = useRouter();
   const { isAuthenticated } = useAuth();
-  const tintColor = useThemeColor({}, 'tint');
-  const textColor = useThemeColor({}, 'text');
+  const { colors } = useTheme();
   const prevSortStateRef = useRef<SortPillState[] | null>(null);
 
   const {
@@ -113,57 +107,73 @@ function LibraryScreen({ refreshControl, registerRefresh }: RefreshableProps) {
   const renderEmpty = useCallback(() => {
     if (isLoading) {
       return (
-        <View style={styles.emptyContainer}>
-          <ActivityIndicator size="large" color={tintColor} />
-        </View>
+        <Box flex={1} justifyContent="center" alignItems="center" paddingTop="5xl">
+          <ActivityIndicator size="large" color={colors.primary} />
+        </Box>
       );
     }
 
     if (!isAuthenticated) {
       return (
-        <View style={styles.emptyContainer}>
-          <IconSymbol name="person.crop.circle" size={48} color={`${textColor}66`} />
-          <ThemedText style={styles.emptyTitle}>Sign in to see your library</ThemedText>
-          <ThemedText style={styles.emptyText}>
+        <VStack space="md" align="center" paddingTop="5xl" paddingX="4xl">
+          <Icon name="person.crop.circle" size={48} color="textTertiary" />
+          <Text variant="body" size="lg" weight="semibold" align="center" style={{ marginTop: 8 }}>
+            Sign in to see your library
+          </Text>
+          <Text variant="body" color="textSecondary" align="center">
             Like, watch, or add anime to your watchlist to see them here.
-          </ThemedText>
-        </View>
+          </Text>
+        </VStack>
       );
     }
 
     return (
-      <View style={styles.emptyContainer}>
-        <IconSymbol name="books.vertical" size={48} color={`${textColor}66`} />
-        <ThemedText style={styles.emptyTitle}>Your library is empty</ThemedText>
-        <ThemedText style={styles.emptyText}>
+      <VStack space="md" align="center" paddingTop="5xl" paddingX="4xl">
+        <Icon name="books.vertical" size={48} color="textTertiary" />
+        <Text variant="body" size="lg" weight="semibold" align="center" style={{ marginTop: 8 }}>
+          Your library is empty
+        </Text>
+        <Text variant="body" color="textSecondary" align="center">
           Anime you like, watch, or add to your watchlist will appear here.
-        </ThemedText>
-      </View>
+        </Text>
+      </VStack>
     );
-  }, [isLoading, isAuthenticated, tintColor, textColor]);
+  }, [isLoading, isAuthenticated, colors.primary]);
 
   return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea} edges={['top']}>
-        <View style={styles.header}>
-          <ThemedText type="title" style={styles.title}>
-            Library
-          </ThemedText>
+    <Box flex={1} background="background">
+      <SafeAreaView style={{ flex: 1 }} edges={['top']}>
+        <VStack space="sm" paddingBottom="sm">
+          <Box paddingX="lg" paddingTop="sm">
+            <H1>Library</H1>
+          </Box>
           <SortPillBar sortState={sortState} onCyclePill={cyclePill} />
           {error && (
-            <View style={styles.errorContainer}>
-              <ThemedText style={styles.errorText}>{error}</ThemedText>
-            </View>
+            <Box
+              marginX="lg"
+              marginTop="sm"
+              padding="md"
+              background="errorSubtle"
+              borderRadius="md"
+            >
+              <Text variant="body" size="sm" color="error">
+                {error}
+              </Text>
+            </Box>
           )}
-        </View>
+        </VStack>
 
         <FlatList
           data={sortedItems}
           renderItem={renderItem}
           keyExtractor={keyExtractor}
           numColumns={2}
-          contentContainerStyle={styles.content}
-          columnWrapperStyle={sortedItems.length > 0 ? styles.row : undefined}
+          contentContainerStyle={{
+            paddingHorizontal: 16,
+            paddingBottom: 120,
+            flexGrow: 1,
+          }}
+          columnWrapperStyle={sortedItems.length > 0 ? { justifyContent: 'space-between', marginBottom: 12 } : undefined}
           refreshControl={refreshControl}
           ListEmptyComponent={renderEmpty}
           getItemLayout={getItemLayout}
@@ -174,63 +184,8 @@ function LibraryScreen({ refreshControl, registerRefresh }: RefreshableProps) {
           initialNumToRender={6}
         />
       </SafeAreaView>
-    </ThemedView>
+    </Box>
   );
 }
 
 export default withRefreshable(LibraryScreen);
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  safeArea: {
-    flex: 1,
-  },
-  header: {
-    paddingBottom: 8,
-    gap: 8,
-  },
-  title: {
-    paddingHorizontal: 16,
-    paddingTop: 8,
-  },
-  errorContainer: {
-    marginHorizontal: 16,
-    marginTop: 8,
-    padding: 12,
-    backgroundColor: 'rgba(255, 59, 48, 0.1)',
-    borderRadius: 8,
-  },
-  errorText: {
-    color: '#FF3B30',
-    fontSize: 14,
-  },
-  content: {
-    paddingHorizontal: 16,
-    paddingBottom: 120,
-    flexGrow: 1,
-  },
-  row: {
-    justifyContent: 'space-between',
-    marginBottom: 12,
-  },
-  emptyContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingTop: 60,
-    paddingHorizontal: 40,
-    gap: 12,
-  },
-  emptyTitle: {
-    fontSize: 18,
-    fontWeight: '600',
-    textAlign: 'center',
-    marginTop: 8,
-  },
-  emptyText: {
-    textAlign: 'center',
-    opacity: 0.6,
-  },
-});

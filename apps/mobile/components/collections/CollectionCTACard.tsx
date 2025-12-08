@@ -2,10 +2,7 @@ import { memo, useCallback } from 'react';
 import { StyleSheet, View, Pressable } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 
-import { ThemedText } from '@/components/themed-text';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { useThemeColor } from '@/hooks/use-theme-color';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { Text, Icon, useTheme } from '@miru/shared/design-system';
 import { triggerLightHaptic } from '@/utils/haptics';
 
 interface CollectionCTACardProps {
@@ -19,10 +16,8 @@ export const CollectionCTACard = memo(function CollectionCTACard({
   description,
   onPress,
 }: CollectionCTACardProps) {
-  const textColor = useThemeColor({}, 'text');
-  const tintColor = useThemeColor({}, 'tint');
-  const colorScheme = useColorScheme();
-  const isDark = colorScheme === 'dark';
+  const { colors, isDark } = useTheme();
+  const textColor = colors.text;
 
   const handlePress = useCallback(() => {
     triggerLightHaptic();
@@ -46,22 +41,22 @@ export const CollectionCTACard = memo(function CollectionCTACard({
       >
         {/* Trophy Icon */}
         <View style={styles.iconContainer}>
-          <IconSymbol name="trophy.fill" size={32} color="#FFD700" />
+          <Icon name="trophy.fill" size={32} rawColor="#FFD700" />
         </View>
 
         {/* Text Content */}
         <View style={styles.textContent}>
-          <ThemedText style={styles.title}>Set Your {templateName}</ThemedText>
+          <Text style={styles.title}>Set Your {templateName}</Text>
           {description && (
-            <ThemedText style={[styles.description, { color: `${textColor}99` }]}>
+            <Text style={[styles.description, { color: `${textColor}99` }]}>
               {description}
-            </ThemedText>
+            </Text>
           )}
         </View>
 
         {/* Arrow Indicator */}
         <View style={styles.arrowContainer}>
-          <IconSymbol name="chevron.right" size={20} color={`${textColor}60`} />
+          <Icon name="chevron.right" size={20} rawColor={`${textColor}60`} />
         </View>
       </LinearGradient>
     </Pressable>

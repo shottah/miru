@@ -1,18 +1,18 @@
 import { Stack } from 'expo-router';
 
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { useColorMode, useTheme } from '@miru/shared/design-system';
 
 export default function SettingsLayout() {
-  const colorScheme = useColorScheme();
-  const isDark = colorScheme === 'dark';
+  const { isDark } = useColorMode();
+  const { colors } = useTheme();
 
   return (
     <Stack
       screenOptions={{
         headerStyle: {
-          backgroundColor: isDark ? '#151718' : '#fff',
+          backgroundColor: colors.background,
         },
-        headerTintColor: isDark ? '#fff' : '#000',
+        headerTintColor: colors.text,
         headerShadowVisible: false,
       }}
     >

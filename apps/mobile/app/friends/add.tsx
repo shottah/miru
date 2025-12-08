@@ -4,12 +4,15 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import QRCode from 'react-native-qrcode-svg';
 
-import { ThemedView } from '@/components/themed-view';
-import { ThemedText } from '@/components/themed-text';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { useThemeColor } from '@/hooks/use-theme-color';
-import { useColorScheme } from '@/hooks/use-color-scheme';
-import { Colors } from '@/constants/theme';
+import {
+  Box,
+  Text,
+  H3,
+  HStack,
+  VStack,
+  Icon,
+  useTheme,
+} from '@miru/shared/design-system';
 import { useAuth } from '@/context/auth-context';
 
 // Deep link URL scheme for the app
@@ -17,12 +20,7 @@ const APP_SCHEME = 'miru://';
 
 export default function AddFriendScreen() {
   const router = useRouter();
-  const colorScheme = useColorScheme();
-  const colors = Colors[colorScheme ?? 'light'];
-  const isDark = colorScheme === 'dark';
-  const iconColor = useThemeColor({}, 'icon');
-  const tintColor = useThemeColor({}, 'tint');
-  const backgroundColor = useThemeColor({}, 'background');
+  const { colors, isDark } = useTheme();
 
   const { user } = useAuth();
 
@@ -66,18 +64,18 @@ export default function AddFriendScreen() {
   };
 
   return (
-    <ThemedView style={styles.container}>
+    <Box flex={1} background="background">
       <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
         {/* Header */}
         <View style={styles.header}>
-          <ThemedText type="subtitle" style={styles.headerTitle}>Add Friend</ThemedText>
+          <H3 style={styles.headerTitle}>Add Friend</H3>
           <Pressable style={styles.closeButton} onPress={handleClose} hitSlop={8}>
-            <IconSymbol name="xmark" size={20} color={iconColor} />
+            <Icon name="xmark" size={20} color="icon" />
           </Pressable>
         </View>
 
         {/* Actions */}
-        <View style={styles.actionsContainer}>
+        <VStack space="md" style={styles.actionsContainer}>
           {/* Scan QR Code */}
           <Pressable
             style={[
@@ -86,16 +84,20 @@ export default function AddFriendScreen() {
             ]}
             onPress={handleScanQRCode}
           >
-            <View style={[styles.iconContainer, { backgroundColor: `${tintColor}20` }]}>
-              <IconSymbol name="qrcode.viewfinder" size={28} color={tintColor} />
-            </View>
-            <View style={styles.actionInfo}>
-              <ThemedText style={styles.actionTitle}>Scan QR Code</ThemedText>
-              <ThemedText style={[styles.actionDescription, { color: iconColor }]}>
+            <Box
+              style={[styles.iconContainer, { backgroundColor: `${colors.primary}20` }]}
+              justifyContent="center"
+              alignItems="center"
+            >
+              <Icon name="qrcode.viewfinder" size={28} color="primary" />
+            </Box>
+            <VStack style={styles.actionInfo}>
+              <Text variant="body" weight="semibold">Scan QR Code</Text>
+              <Text variant="caption" color="textSecondary">
                 Scan a friend's QR code to add them
-              </ThemedText>
-            </View>
-            <IconSymbol name="chevron.right" size={18} color={iconColor} />
+              </Text>
+            </VStack>
+            <Icon name="chevron.right" size={18} color="icon" />
           </Pressable>
 
           {/* Share Profile */}
@@ -106,16 +108,20 @@ export default function AddFriendScreen() {
             ]}
             onPress={handleShareProfile}
           >
-            <View style={[styles.iconContainer, { backgroundColor: `${tintColor}20` }]}>
-              <IconSymbol name="square.and.arrow.up" size={28} color={tintColor} />
-            </View>
-            <View style={styles.actionInfo}>
-              <ThemedText style={styles.actionTitle}>Share My Profile</ThemedText>
-              <ThemedText style={[styles.actionDescription, { color: iconColor }]}>
+            <Box
+              style={[styles.iconContainer, { backgroundColor: `${colors.primary}20` }]}
+              justifyContent="center"
+              alignItems="center"
+            >
+              <Icon name="square.and.arrow.up" size={28} color="primary" />
+            </Box>
+            <VStack style={styles.actionInfo}>
+              <Text variant="body" weight="semibold">Share My Profile</Text>
+              <Text variant="caption" color="textSecondary">
                 Send a link for others to add you
-              </ThemedText>
-            </View>
-            <IconSymbol name="chevron.right" size={18} color={iconColor} />
+              </Text>
+            </VStack>
+            <Icon name="chevron.right" size={18} color="icon" />
           </Pressable>
 
           {/* Search Users */}
@@ -126,31 +132,30 @@ export default function AddFriendScreen() {
             ]}
             onPress={handleSearchUsers}
           >
-            <View style={[styles.iconContainer, { backgroundColor: `${tintColor}20` }]}>
-              <IconSymbol name="magnifyingglass" size={28} color={tintColor} />
-            </View>
-            <View style={styles.actionInfo}>
-              <ThemedText style={styles.actionTitle}>Search Users</ThemedText>
-              <ThemedText style={[styles.actionDescription, { color: iconColor }]}>
+            <Box
+              style={[styles.iconContainer, { backgroundColor: `${colors.primary}20` }]}
+              justifyContent="center"
+              alignItems="center"
+            >
+              <Icon name="magnifyingglass" size={28} color="primary" />
+            </Box>
+            <VStack style={styles.actionInfo}>
+              <Text variant="body" weight="semibold">Search Users</Text>
+              <Text variant="caption" color="textSecondary">
                 Find users by username
-              </ThemedText>
-            </View>
-            <IconSymbol name="chevron.right" size={18} color={iconColor} />
+              </Text>
+            </VStack>
+            <Icon name="chevron.right" size={18} color="icon" />
           </Pressable>
-        </View>
+        </VStack>
 
         {/* QR Code Display */}
-        <View style={styles.qrSection}>
-          <ThemedText style={styles.qrTitle}>My QR Code</ThemedText>
-          <ThemedText style={[styles.qrSubtitle, { color: iconColor }]}>
+        <VStack space="sm" style={styles.qrSection} align="center">
+          <Text variant="body" weight="semibold">My QR Code</Text>
+          <Text variant="caption" color="textSecondary">
             Let friends scan this to add you
-          </ThemedText>
-          <View
-            style={[
-              styles.qrContainer,
-              { backgroundColor: '#FFFFFF' },
-            ]}
-          >
+          </Text>
+          <View style={styles.qrContainer}>
             {qrCodeValue ? (
               <QRCode
                 value={qrCodeValue}
@@ -160,29 +165,26 @@ export default function AddFriendScreen() {
                 ecl="M"
               />
             ) : (
-              <View style={styles.qrPlaceholder}>
-                <ActivityIndicator size="large" color={tintColor} />
-                <ThemedText style={styles.qrPlaceholderText} lightColor="#666" darkColor="#666">
+              <VStack space="sm" style={styles.qrPlaceholder} align="center">
+                <ActivityIndicator size="large" color={colors.primary} />
+                <Text variant="caption" style={{ color: '#666' }}>
                   Loading...
-                </ThemedText>
-              </View>
+                </Text>
+              </VStack>
             )}
           </View>
           {user?.username && (
-            <ThemedText style={[styles.username, { color: tintColor }]}>
+            <Text variant="body" weight="semibold" color="primary" style={styles.username}>
               @{user.username}
-            </ThemedText>
+            </Text>
           )}
-        </View>
+        </VStack>
       </SafeAreaView>
-    </ThemedView>
+    </Box>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
   safeArea: {
     flex: 1,
   },
@@ -204,7 +206,6 @@ const styles = StyleSheet.create({
   },
   actionsContainer: {
     paddingHorizontal: 16,
-    gap: 12,
     marginTop: 8,
   },
   actionButton: {
@@ -218,57 +219,31 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 12,
-    justifyContent: 'center',
-    alignItems: 'center',
   },
   actionInfo: {
     flex: 1,
   },
-  actionTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-  },
-  actionDescription: {
-    fontSize: 13,
-    marginTop: 2,
-  },
   qrSection: {
     flex: 1,
-    alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 32,
-  },
-  qrTitle: {
-    fontSize: 18,
-    fontWeight: '600',
-    marginBottom: 4,
-  },
-  qrSubtitle: {
-    fontSize: 14,
-    marginBottom: 24,
   },
   qrContainer: {
     padding: 20,
     borderRadius: 16,
+    backgroundColor: '#FFFFFF',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 8,
     elevation: 4,
+    marginTop: 16,
   },
   qrPlaceholder: {
     width: 200,
     height: 200,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  qrPlaceholderText: {
-    fontSize: 14,
-    textAlign: 'center',
   },
   username: {
-    fontSize: 16,
-    fontWeight: '600',
     marginTop: 16,
   },
 });

@@ -1,10 +1,7 @@
 import { StyleSheet, Pressable, View } from 'react-native';
 import { ReactNode } from 'react';
 
-import { ThemedText } from '@/components/themed-text';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { useColorScheme } from '@/hooks/use-color-scheme';
-import { Colors } from '@/constants/theme';
+import { Text, Icon, useTheme } from '@miru/shared/design-system';
 
 interface SettingsRowProps {
   label: string;
@@ -25,9 +22,7 @@ export function SettingsRow({
   destructive = false,
   showSeparator = true,
 }: SettingsRowProps) {
-  const colorScheme = useColorScheme();
-  const colors = Colors[colorScheme ?? 'light'];
-  const isDark = colorScheme === 'dark';
+  const { colors, isDark } = useTheme();
 
   const textColor = destructive ? '#FF3B30' : colors.text;
   const iconColor = disabled ? colors.icon : destructive ? '#FF3B30' : colors.icon;
@@ -43,14 +38,14 @@ export function SettingsRow({
       disabled={disabled}
     >
       {icon && (
-        <IconSymbol
+        <Icon
           name={icon as any}
           size={22}
-          color={iconColor}
+          rawColor={iconColor}
           style={styles.icon}
         />
       )}
-      <ThemedText
+      <Text
         style={[
           styles.label,
           { color: textColor },
@@ -58,7 +53,7 @@ export function SettingsRow({
         ]}
       >
         {label}
-      </ThemedText>
+      </Text>
       {rightElement && <View style={styles.rightElement}>{rightElement}</View>}
       {showSeparator && (
         <View

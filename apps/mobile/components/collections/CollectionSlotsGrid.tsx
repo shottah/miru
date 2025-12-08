@@ -1,9 +1,6 @@
 import { StyleSheet, View, Pressable, Image, ScrollView } from 'react-native';
 
-import { ThemedText } from '@/components/themed-text';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { useThemeColor } from '@/hooks/use-theme-color';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { Text, Icon, useTheme } from '@miru/shared/design-system';
 import type { AnimeMedia } from '@miru/shared';
 
 const RANK_COLORS: Record<number, string> = {
@@ -25,9 +22,8 @@ export function CollectionSlotsGrid({
   onSlotTap,
   onClearSlot,
 }: CollectionSlotsGridProps) {
-  const textColor = useThemeColor({}, 'text');
-  const colorScheme = useColorScheme();
-  const isDark = colorScheme === 'dark';
+  const { colors, isDark } = useTheme();
+  const textColor = colors.text;
 
   return (
     <ScrollView
@@ -54,9 +50,9 @@ export function CollectionSlotsGrid({
           >
             {/* Rank Badge */}
             <View style={styles.rankBadge}>
-              <ThemedText style={[styles.rankText, { color: rankColor }]}>
+              <Text style={[styles.rankText, { color: rankColor }]}>
                 {rank}
-              </ThemedText>
+              </Text>
             </View>
 
             {isEmpty ? (
@@ -67,7 +63,7 @@ export function CollectionSlotsGrid({
                   { borderColor: isDark ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.15)' },
                 ]}
               >
-                <IconSymbol name="plus" size={20} color={`${textColor}40`} />
+                <Icon name="plus" size={20} rawColor={`${textColor}40`} />
               </View>
             ) : (
               // Filled state - cover image
@@ -81,7 +77,7 @@ export function CollectionSlotsGrid({
                       { backgroundColor: isDark ? '#333' : '#e0e0e0' },
                     ]}
                   >
-                    <IconSymbol name="photo" size={16} color={`${textColor}40`} />
+                    <Icon name="photo" size={16} rawColor={`${textColor}40`} />
                   </View>
                 )}
               </View>
@@ -89,16 +85,16 @@ export function CollectionSlotsGrid({
 
             {/* Title or "Tap to add" */}
             <View style={styles.titleContainer}>
-              <ThemedText
+              <Text
                 style={[styles.titleText, isEmpty && { color: `${textColor}50` }]}
                 numberOfLines={2}
               >
                 {isEmpty ? 'Tap to add anime' : title}
-              </ThemedText>
+              </Text>
               {!isEmpty && anime?.seasonYear && (
-                <ThemedText style={[styles.subtitleText, { color: `${textColor}60` }]}>
+                <Text style={[styles.subtitleText, { color: `${textColor}60` }]}>
                   {anime.seasonYear}
-                </ThemedText>
+                </Text>
               )}
             </View>
 
@@ -113,7 +109,7 @@ export function CollectionSlotsGrid({
                   }}
                   hitSlop={8}
                 >
-                  <IconSymbol name="xmark" size={12} color={textColor} />
+                  <Icon name="xmark" size={12} rawColor={textColor} />
                 </Pressable>
               </View>
             )}
