@@ -74,6 +74,37 @@ export default function AddFriendScreen() {
           </Pressable>
         </View>
 
+        {/* QR Code Display */}
+        <VStack space="sm" style={styles.qrSection} align="center">
+          <Text variant="body" weight="semibold">My QR Code</Text>
+          <Text variant="caption" color="textSecondary">
+            Let friends scan this to add you
+          </Text>
+          <View style={styles.qrContainer}>
+            {qrCodeValue ? (
+              <QRCode
+                value={qrCodeValue}
+                size={200}
+                color="#000000"
+                backgroundColor="#FFFFFF"
+                ecl="M"
+              />
+            ) : (
+              <VStack space="sm" style={styles.qrPlaceholder} align="center">
+                <ActivityIndicator size="large" color={colors.primary} />
+                <Text variant="caption" style={{ color: '#666' }}>
+                  Loading...
+                </Text>
+              </VStack>
+            )}
+          </View>
+          {user?.username && (
+            <Text variant="body" weight="semibold" color="primary" style={styles.username}>
+              @{user.username}
+            </Text>
+          )}
+        </VStack>
+
         {/* Actions */}
         <VStack space="md" style={styles.actionsContainer}>
           {/* Scan QR Code */}
@@ -148,37 +179,6 @@ export default function AddFriendScreen() {
             <Icon name="chevron.right" size={18} color="icon" />
           </Pressable>
         </VStack>
-
-        {/* QR Code Display */}
-        <VStack space="sm" style={styles.qrSection} align="center">
-          <Text variant="body" weight="semibold">My QR Code</Text>
-          <Text variant="caption" color="textSecondary">
-            Let friends scan this to add you
-          </Text>
-          <View style={styles.qrContainer}>
-            {qrCodeValue ? (
-              <QRCode
-                value={qrCodeValue}
-                size={200}
-                color="#000000"
-                backgroundColor="#FFFFFF"
-                ecl="M"
-              />
-            ) : (
-              <VStack space="sm" style={styles.qrPlaceholder} align="center">
-                <ActivityIndicator size="large" color={colors.primary} />
-                <Text variant="caption" style={{ color: '#666' }}>
-                  Loading...
-                </Text>
-              </VStack>
-            )}
-          </View>
-          {user?.username && (
-            <Text variant="body" weight="semibold" color="primary" style={styles.username}>
-              @{user.username}
-            </Text>
-          )}
-        </VStack>
       </SafeAreaView>
     </Box>
   );
@@ -206,7 +206,7 @@ const styles = StyleSheet.create({
   },
   actionsContainer: {
     paddingHorizontal: 16,
-    marginTop: 8,
+    paddingBottom: 16,
   },
   actionButton: {
     flexDirection: 'row',
@@ -224,9 +224,9 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   qrSection: {
-    flex: 1,
-    justifyContent: 'center',
     paddingHorizontal: 32,
+    paddingTop: 16,
+    paddingBottom: 24,
   },
   qrContainer: {
     padding: 20,
